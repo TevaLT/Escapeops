@@ -4,39 +4,71 @@
 
 Bonjour Élodie,
 
-Merci pour votre signalement du 26/11 concernant l’option sur **Le Cabinet des Ombres**. Voici ce que nous avons vérifié.
+Merci pour votre signalement du 26/11 sur l'option prise pour **Le Cabinet des Ombres**. Voici le résultat de nos vérifications.
 
-**Ce que nous avons fait**
+**Statut : défaut E1 non reproduit, protections vérifiées. L'écran trompeur est corrigé dans la version `v1.0`.**
 
-Nous avons refait votre manipulation sur une copie de test de l’application, avec des groupes fictifs : prise d’une option, onglet laissé ouvert **15 minutes et 20 secondes** sans y toucher, puis clic sur « Confirmer ». Nous avons aussi essayé une quinzaine de variantes : confirmation juste avant et juste après la fin du délai, depuis un autre navigateur, et un autre groupe qui réserve le même créneau entre-temps.
+### Ce que nous avons testé
 
-À chaque fois, nous avons noté l’heure, ce qui s’affichait à l’écran, et nous avons vérifié directement dans la base de données si la réservation était enregistrée.
+Nous avons refait votre manipulation sur une copie de test de l'application, avec des groupes fictifs. Nous avons pris une option, laissé l'onglet ouvert **15 minutes et 20 secondes** sans y toucher, puis cliqué sur « Confirmer », sans aucune retouche de la base de données.
 
-**Ce que nous avons constaté**
+Nous avons fait 16 essais au total :
+- une confirmation valide ;
+- une confirmation depuis un onglet ancien ;
+- une confirmation par une requête envoyée directement au serveur ;
+- des confirmations à la seconde près, avant et après la fin du délai ;
+- un autre groupe qui réserve le même créneau entre-temps.
 
-- Après 15 minutes, l’option **expire**. Le clic sur « Confirmer » est alors **refusé** : **rien n’est enregistré**. C’est très probablement ce qui vous est arrivé, puisque votre onglet était resté ouvert plus d’un quart d’heure.
-- Une fois l’option expirée, le créneau redevient **libre** pour les autres. Il était donc normal de le voir libre sur votre téléphone.
-- Une option confirmée dans les 15 minutes est bien enregistrée. Dans aucun essai, deux groupes n’ont obtenu le même créneau.
-- L’heure de votre ordinateur, en avance de quelques minutes, n’a aucun effet : l’application se fie uniquement à l’heure de son serveur.
+Pour chaque essai, nous avons relevé l'heure, la réponse du serveur et l'état de la réservation dans la base, avant et après.
 
-**Ce qui n’allait pas**
+Conditions : PHP 8.5, MySQL 8.4, fuseau Europe/Paris, base de test avec des données fictives.
 
-Vous avez raison sur un point : l’écran affiché après un refus **ressemble trop à un écran de confirmation**. Il garde le même titre, le récapitulatif de la réservation et le code de suivi. Le refus n’apparaît que dans un bandeau. On peut facilement croire que la réservation est faite. Nous avons aussi repéré que le bouton « Libérer le créneau » restait affiché sur une option déjà expirée, avec un message inexact.
+### Ce que nous avons constaté
 
-Ces deux écrans **ont été corrigés** : en cas de refus, la page affiche désormais clairement « Réservation non enregistrée : option expirée » et indique si le créneau est encore libre ou s’il a été repris par un autre groupe. Le bouton « Libérer le créneau » n’apparaît plus sur une option expirée. La correction est disponible dans la version du commit `b1d7d5e` (branche `fix/inc-tev-01`).
+- **Après 15 minutes, l'option expire et la confirmation est refusée** (erreur 409). Rien n'est enregistré : la réservation reste une option expirée. C'est très probablement ce qui vous est arrivé, puisque votre onglet était resté ouvert plus d'un quart d'heure.
+- **Le créneau redevient libre** pour les autres groupes. Il était donc normal de le voir libre sur votre téléphone.
+- **Une option confirmée dans les 15 minutes est bien enregistrée**, même 5 secondes avant la fin du délai. Dans aucun essai, deux groupes n'ont obtenu le même créneau.
+- **L'heure de votre ordinateur**, en avance de 2 à 3 minutes, **n'a aucun effet** : l'application se fie uniquement à l'heure du serveur.
 
-**Pour la prochaine fois**
+### Ce qui n'allait pas, et ce qui est corrigé
+
+Votre doute était fondé : la page affichée après un refus **ressemblait à une confirmation**. Elle gardait le même titre, le récapitulatif et le code de suivi ; le refus n'apparaissait que dans un bandeau. De plus, le bouton « Libérer le créneau » restait affiché sur une option expirée, avec un message inexact.
+
+Corrections apportées :
+- en cas de refus, la page affiche clairement **« Réservation non enregistrée : option expirée »**, et indique si le créneau est encore libre ou s'il a été repris par un autre groupe ;
+- le bouton « Libérer le créneau » n'apparaît plus sur une option expirée ;
+- par précaution, l'enregistrement de la confirmation revérifie l'expiration au moment même de l'écriture en base. Une option qui expire pendant le clic ne peut donc pas passer.
+
+Un test automatique (92 vérifications) protège désormais ce comportement. Les règles E1, E5 et E10 ont été revérifiées ensuite : tests automatiques et recette sur MySQL, tout est conforme.
+
+**Version :** commit `b1d7d5e`, intégré dans `main` et livré dans la version **`v1.0`** du dépôt [TevaLT/Escapeops](https://github.com/TevaLT/Escapeops).
+
+### Preuves
+
+- Rapport d'incident complet (16 essais, hypothèses, diagnostic, correction) : [docs/incidents/INC-TEV-01.md](https://github.com/TevaLT/Escapeops/blob/v1.0/docs/incidents/INC-TEV-01.md)
+- Traces des essais et vérifications en base : [docs/preuves/inc-tev-01/](https://github.com/TevaLT/Escapeops/tree/v1.0/docs/preuves/inc-tev-01)
+- Test de non-régression : [starter-kit/tests/incident-inc-tev-01.php](https://github.com/TevaLT/Escapeops/blob/v1.0/starter-kit/tests/incident-inc-tev-01.php)
+
+### Limites
+
+Ces essais montrent que les protections fonctionnent dans les conditions testées. Ils ne prouvent pas une sécurité absolue. Deux cas n'ont pas pu être reproduits :
+- deux clics exactement simultanés ;
+- une session de navigation expirée.
+
+Le premier est couvert par la vérification ajoutée au moment de l'écriture. Dans le second (onglet ouvert plus de 24 minutes), le clic affiche « Le formulaire a expiré » et aucune confirmation n'est possible.
+
+### Pour la prochaine fois
 
 Si quelque chose vous semble anormal, notez simplement :
-- **l’heure** à laquelle vous avez pris l’option et celle du clic ;
-- le **code de suivi** de la réservation (affiché sur la page de la réservation) ;
-- une **capture d’écran** de la page qui s’est affichée.
+- **l'heure** à laquelle vous avez pris l'option et celle du clic ;
+- le **code de suivi** de la réservation (affiché sur sa page) ;
+- une **capture d'écran** de la page qui s'est affichée.
 
-Avec ces trois éléments, nous retrouvons tout de suite la réservation concernée. Pour savoir si une réservation est bien enregistrée, rouvrez sa page : l’état « Confirmée » doit y être affiché.
+Avec ces trois éléments, nous retrouvons tout de suite la réservation. Pour vérifier qu'une réservation est bien enregistrée, rouvrez sa page : l'état « Confirmée » doit y être affiché.
 
-Merci encore pour ce retour, qui nous a permis d’améliorer l’application.
+Merci encore pour ce retour, qui a permis d'améliorer l'application.
 
-Cordialement,  
+Cordialement,
 Teva — équipe EscapeOps
 
 ---

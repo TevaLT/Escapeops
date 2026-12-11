@@ -259,9 +259,9 @@ Vérification sur MySQL 8.4 après correction : conforme sur les 6 scénarios (c
 ## 8. Commits / issue
 
 - Issue : #13 du dépôt de l’enseignant (ticket INC-TEV-01), et issue de suivi dans `TevaLT/Escapeops` : *À COMPLÉTER : numéro* (texte : [INC-TEV-01-issue-suivi.md](INC-TEV-01-issue-suivi.md))
-- Commit : *À COMPLÉTER : hash* (correction C1 à C3, test de non-régression, rapport), branche `fix/inc-tev-01`
+- Commit : `b1d7d5e` (correction C1 à C3, test de non-régression, rapport), branche `fix/inc-tev-01`, intégré dans `main` (PR #6) et livré dans le tag `v1.0`
 - Code testé lors de la reproduction : `241987b`
-- Réponse à la testeuse : [INC-TEV-01-reponse-testeur.md](INC-TEV-01-reponse-testeur.md)
+- Réponse à la testeuse : version détaillée [INC-TEV-01-reponse-testeur.md](INC-TEV-01-reponse-testeur.md). Une version courte a été publiée sur l'issue #13 le 11/12/2026 : capture [reponse-testeuse-issue-13.pdf](../preuves/inc-tev-01/reponse-testeuse-issue-13.pdf)
 - Preuves : [docs/preuves/inc-tev-01/](../preuves/inc-tev-01/reproduction.md)
 
 *Aucun cookie, jeton complet, code de suivi ni donnée personnelle réelle n’est publié : jetons tronqués à 4 caractères, codes masqués, adresses fictives `*.test@example.test`.*
