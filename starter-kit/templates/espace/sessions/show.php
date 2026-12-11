@@ -25,6 +25,10 @@ require __DIR__ . '/../../partials/header.php';
     </ul>
 </section>
 
+<?php if ($session['statut'] === \App\Domain\SessionStatus::INTERROMPUE): ?>
+    <div class="alert alert-error" role="alert"><p>Partie interrompue après un incident critique. Seul un responsable peut la reprendre ou l'annuler.</p></div>
+<?php endif; ?>
+
 <?= bandeau_erreurs($erreurs, [], 'Action refusée.') ?>
 
 <?php if ($session['id_game_master'] === null && in_array($session['statut'], ['PREVUE', 'PRETE'], true)): ?>
@@ -72,7 +76,7 @@ require __DIR__ . '/../../partials/header.php';
             <form class="inline" method="post" action="/espace/sessions/<?= (int) $session['id_session'] ?>/etat">
                 <?= $csrf->field() ?>
                 <input type="hidden" name="etat" value="<?= e($etat) ?>">
-                <button class="button <?= $etat === 'ANNULEE' ? 'button-danger' : '' ?>" type="submit"><?= e(\App\Domain\SessionStatus::actionLabel($etat)) ?></button>
+                <button class="button <?= $etat === 'ANNULEE' ? 'button-danger' : '' ?>" type="submit"><?= e(\App\Domain\SessionStatus::actionLabel($etat, $session['statut'])) ?></button>
             </form>
         <?php endforeach; ?>
     </div>
@@ -96,6 +100,24 @@ require __DIR__ . '/../../partials/header.php';
                     <?php if ($reservation['etat'] === 'EN_ATTENTE'): ?>jusqu'à <?= e(heure_fr($reservation['date_expiration'])) ?><?php endif; ?>
                     <?php if ((int) $reservation['a_recontacter'] === 1): ?><span class="badge badge-statut-annulee">à recontacter</span><?php endif; ?>
                 </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+<?php endif; ?>
+
+<h2>Historique des états</h2>
+<?php if ($session['historique'] === []): ?>
+    <p class="empty">Aucun changement d'état enregistré.</p>
+<?php else: ?>
+    <table>
+        <thead><tr><th>Date</th><th>Ancien état</th><th>Nouvel état</th></tr></thead>
+        <tbody>
+        <?php foreach ($session['historique'] as $changement): ?>
+            <tr>
+                <td><?= e(date_fr($changement['date_changement'])) ?></td>
+                <td><?= e($changement['ancien_statut'] === null ? '—' : libelle_statut($changement['ancien_statut'])) ?></td>
+                <td><?= e(libelle_statut($changement['nouveau_statut'])) ?></td>
             </tr>
         <?php endforeach; ?>
         </tbody>

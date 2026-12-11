@@ -73,6 +73,7 @@ $dashboard = new DashboardService(
     $incidentsRepo,
     sessionService($database, $clock),
     new ReservationRepository($database),
+    new RoomRepository($database),
     $clock
 );
 $incidents->report($camille, $report(['salle' => '2', 'gravite' => 'CRITIQUE', 'est_bloquant' => '1']));

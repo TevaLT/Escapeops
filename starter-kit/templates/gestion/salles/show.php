@@ -1,9 +1,10 @@
 <?php
 /** @var array<string, mixed> $salle */
 /** @var array{sessions: int, incidents: int} $usage */
-/** @var array{nb_terminees: int, nb_annulees: int, nb_interrompues: int, dernier_controle: ?string, terminees_depuis_controle: int} $bilan */
+/** @var array{nb_terminees: int, nb_annulees: int, nb_interrompues: int, dernier_controle: ?string, terminees_depuis_controle: int, controle_a_prevoir: bool, avant_controle: int} $bilan */
 /** @var list<array<string, mixed>> $equipements */
 /** @var list<array<string, mixed>> $disponibles */
+/** @var string $commentaire */
 /** @var array<string, string> $erreurs */
 /** @var \App\Security\Csrf $csrf */
 $titre = $salle['nom'];
@@ -32,7 +33,7 @@ require __DIR__ . '/../../partials/header.php';
     </div>
 </section>
 
-<?= bandeau_erreurs($erreurs, [], 'Action refusée.') ?>
+<?= bandeau_erreurs($erreurs, ['commentaire'], 'Action refusée.') ?>
 
 <h2>Bilan d'exploitation</h2>
 <?php /* Calculé par la procédure stockée sp_bilan_salle (US-61). */ ?>
@@ -43,6 +44,22 @@ require __DIR__ . '/../../partials/header.php';
     <li>Dernier contrôle : <?= $bilan['dernier_controle'] !== null ? e(date_fr($bilan['dernier_controle'])) : 'jamais' ?></li>
     <li><?= $bilan['terminees_depuis_controle'] ?> session(s) terminée(s) depuis</li>
 </ul>
+<?php if ($bilan['controle_a_prevoir']): ?>
+    <p>
+        <span class="badge badge-statut-annulee">Contrôle à prévoir</span>
+        <?= (int) $bilan['terminees_depuis_controle'] ?> parties terminées depuis le dernier contrôle (seuil : <?= \App\Domain\MaintenanceCheck::THRESHOLD ?>).
+    </p>
+<?php else: ?>
+    <p>Encore <?= (int) $bilan['avant_controle'] ?> partie(s) avant le prochain contrôle.</p>
+<?php endif; ?>
+
+<form class="form narrow" method="post" action="/gestion/salles/<?= $id ?>/controle">
+    <?= $csrf->field() ?>
+    <label for="commentaire">Commentaire (facultatif)</label>
+    <textarea id="commentaire" name="commentaire" rows="3" maxlength="1000"><?= e($commentaire ?? '') ?></textarea>
+    <?= erreur_champ($erreurs, 'commentaire') ?>
+    <button class="button" type="submit">Enregistrer un contrôle</button>
+</form>
 
 <h2>Équipements</h2>
 <?php if ($equipements === []): ?>

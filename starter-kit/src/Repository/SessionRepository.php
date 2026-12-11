@@ -198,6 +198,31 @@ final class SessionRepository
         $this->database->update('session', ['statut' => $status], ['id_session' => $id]);
     }
 
+    /** @return list<int> */
+    public function inProgressForRoom(int $roomId): array
+    {
+        $rows = $this->database->select('session', 'id_session', [
+            'id_salle' => $roomId,
+            'statut' => 'EN_COURS',
+            'ORDER' => ['id_session' => 'ASC'],
+        ]);
+
+        return array_map('intval', $rows ?: []);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function history(int $sessionId): array
+    {
+        $rows = $this->database->select('historique_session', [
+            'id_historique', 'id_session', 'ancien_statut', 'nouveau_statut', 'date_changement',
+        ], [
+            'id_session' => $sessionId,
+            'ORDER' => ['date_changement' => 'ASC', 'id_historique' => 'ASC'],
+        ]);
+
+        return $rows ?: [];
+    }
+
     /**
      * Première session non annulée de la salle qui chevauche [from, to[.
      * Inégalités strictes : une session qui se termine exactement à $from ne gêne pas.

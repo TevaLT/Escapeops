@@ -124,6 +124,26 @@ final class RoomAdminController
         return $this->redirect($response, '/gestion/salles');
     }
 
+    public function recordControl(ServerRequestInterface $request, ResponseInterface $response, array $args): ResponseInterface
+    {
+        $id = (int) $args['id'];
+        $values = $this->formValues($request, ['commentaire']);
+
+        try {
+            $this->rooms->recordControl($this->auth->user(), $id, $values);
+        } catch (NotFoundException) {
+            return $this->notFound($response, 'Salle');
+        } catch (ValidationException $exception) {
+            return $this->renderShow($response, $id, $exception->errors(), 422, $values['commentaire']);
+        } catch (AccessDeniedException $exception) {
+            return $this->denied($response, $exception);
+        }
+
+        $this->flash->success('Contrôle enregistré : le compteur de parties repart à zéro.');
+
+        return $this->redirect($response, '/gestion/salles/' . $id);
+    }
+
     public function assignEquipment(ServerRequestInterface $request, ResponseInterface $response, array $args): ResponseInterface
     {
         $id = (int) $args['id'];
@@ -160,7 +180,7 @@ final class RoomAdminController
         return $this->redirect($response, '/gestion/salles/' . $id);
     }
 
-    private function renderShow(ResponseInterface $response, int $id, array $errors = [], int $status = 200): ResponseInterface
+    private function renderShow(ResponseInterface $response, int $id, array $errors = [], int $status = 200, string $comment = ''): ResponseInterface
     {
         $room = $this->rooms->find($id);
         if ($room === null) {
@@ -179,6 +199,7 @@ final class RoomAdminController
             'bilan' => $bilan,
             'equipements' => $this->equipment->forRoom($id),
             'disponibles' => $this->equipment->assignableTo($id),
+            'commentaire' => $comment,
             'erreurs' => $errors,
         ], $status);
     }

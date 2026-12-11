@@ -35,6 +35,9 @@ require __DIR__ . '/../partials/header.php';
                 <?php if ((int) $salle['salle_fermee'] === 1): ?>
                     <span class="badge badge-statut-annulee">Réservations fermées (équipement critique HS)</span>
                 <?php endif; ?>
+                <?php if (!empty($salle['controle_a_prevoir'])): ?>
+                    <span class="badge badge-statut-annulee">Contrôle à prévoir</span>
+                <?php endif; ?>
             </p>
             <ul class="facts">
                 <li>Incidents ouverts : <?= (int) $salle['incidents_ouverts'] ?></li>

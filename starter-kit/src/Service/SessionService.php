@@ -171,6 +171,7 @@ final class SessionService
         return $session + [
             'reservations' => $reservations,
             'checklists' => $this->checklists->forSession($id),
+            'historique' => $this->sessions->history($id),
         ];
     }
 
@@ -194,7 +195,7 @@ final class SessionService
     {
         return array_values(array_filter(
             SessionStatus::nextSteps((string) $session['statut']),
-            static fn (string $target): bool => $target !== SessionStatus::PRETE
+            static fn (string $target): bool => !in_array($target, [SessionStatus::PRETE, SessionStatus::INTERROMPUE], true)
                 && Authorization::canChangeSessionStatus($user, $session, $target)
         ));
     }
@@ -332,6 +333,12 @@ final class SessionService
 
         $target = is_string($target) ? $target : '';
         Authorization::denyUnlessCanChangeSessionStatus($user, $session, $target);
+
+        if ($target === SessionStatus::INTERROMPUE) {
+            throw new ValidationException([
+                'statut' => 'Une partie n\'est interrompue que par la déclaration d\'un incident critique.',
+            ]);
+        }
 
         // E5 (US-37) : pas de partie sans game master. Vérifié avant le cycle d'états pour qu'une requête
         // forgée sur une session sans game master reçoive ce motif-là.
