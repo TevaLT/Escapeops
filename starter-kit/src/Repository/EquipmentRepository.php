@@ -76,4 +76,10 @@ final class EquipmentRepository
     {
         $this->database->delete('salle_equipement', ['id_salle' => $roomId, 'id_equipement' => $equipmentId]);
     }
+
+    /** E2 : 'DISPONIBLE' ou 'HORS_SERVICE' (contrainte ck_equipement_statut). */
+    public function setStatus(int $equipmentId, string $status): void
+    {
+        $this->database->update('equipement', ['statut' => $status], ['id_equipement' => $equipmentId]);
+    }
 }

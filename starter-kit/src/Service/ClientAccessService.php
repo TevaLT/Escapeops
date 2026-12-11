@@ -60,7 +60,7 @@ final class ClientAccessService
             ]);
         }
 
-        $this->access->login($contactKey, (string) $reservation['contact']);
+        $this->access->login($contactKey, (string) $reservation['contact'], $code);
     }
 
     /**
@@ -80,7 +80,7 @@ final class ClientAccessService
         $now = $this->clock->now();
         $reservations = array_map(
             static fn (array $r): array => $r + ['etat' => ReservationOption::state($r, $now)],
-            $this->reservations->forContact($contact['cle'])
+            $this->reservations->forContactAndCodes($contact['cle'], $this->access->codes())
         );
 
         $upcoming = [];

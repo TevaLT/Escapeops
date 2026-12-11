@@ -20,6 +20,7 @@ use App\Controller\StaffController;
 use App\Database\DatabaseFactory;
 use App\Http\ViewRenderer;
 use App\Middleware\CsrfMiddleware;
+use App\Middleware\SecurityHeadersMiddleware;
 use App\Middleware\SessionMiddleware;
 use App\Repository\ChecklistRepository;
 use App\Repository\DashboardRepository;
@@ -91,8 +92,8 @@ $sessionService = new SessionService(
     $clock
 );
 $equipmentService = new EquipmentService($equipmentRepository, $roomRepository, $clock);
-$incidentService = new IncidentService($incidentRepository, $roomRepository, $equipmentRepository, $sessionRepository, $clock);
-$dashboardService = new DashboardService(new DashboardRepository($database), $incidentRepository, $sessionService, $clock);
+$incidentService = new IncidentService($incidentRepository, $roomRepository, $equipmentRepository, $sessionRepository, $reservationRepository, $clock);
+$dashboardService = new DashboardService(new DashboardRepository($database), $incidentRepository, $sessionService, $reservationRepository, $clock);
 
 // Un seul ReservationService pour le site et l'API (US-54) : la règle E1 n'existe qu'à un endroit.
 $reservationService = new ReservationService($sessionRepository, $reservationRepository, $clock);
@@ -120,7 +121,7 @@ $controllers = [
 ];
 
 // Slim exécute en premier le dernier middleware ajouté. Ordre réel d'une requête :
-// erreurs → session → lecture du corps → CSRF → routage → route (RequireRole) → contrôleur
+// en-têtes de sécurité → erreurs → session → lecture du corps → CSRF → routage → route (RequireRole) → contrôleur
 $app->addRoutingMiddleware();
 $app->add(new CsrfMiddleware($csrf, $renderer));
 $app->addBodyParsingMiddleware();
@@ -130,6 +131,8 @@ $app->addErrorMiddleware(
     true,
     true
 );
+// Ajouté en dernier, donc le plus externe : couvre aussi les pages d'erreur (US-81).
+$app->add(new SecurityHeadersMiddleware());
 
 (require $root . '/routes/web.php')($app, $controllers, $auth, $renderer);
 (require $root . '/routes/api.php')($app, $controllers, $auth, $renderer);

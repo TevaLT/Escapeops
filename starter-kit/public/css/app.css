@@ -147,7 +147,7 @@ tbody tr:hover td { background: color-mix(in srgb, var(--link) 6%, transparent);
 
 .badge-libre { color: var(--ok); }
 .badge-en_option { color: var(--warn); }
-.badge-complet, .badge-ferme { color: var(--ko); }
+.badge-complet, .badge-ferme, .badge-salle_fermee { color: var(--ko); }
 
 .empty { color: var(--muted); font-style: italic; }
 

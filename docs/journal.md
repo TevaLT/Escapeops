@@ -374,3 +374,127 @@ Git : PR #1, #2, #3 fusionnées ; branche docs/preuves-ev-tev-01 poussée
 Notion : doublons supprimés, 68 tickets (52 faits, 16 à faire)
 Demain : fusionner la PR, fermer l'issue #8, incident US-72, puis extension E2 ou E9
 ```
+
+## Jeudi 26 novembre 2026
+
+### Jeudi 26/11 — matin
+
+```text
+Réalisé :
+  - PR docs/preuves-ev-tev-01 fusionnée (#5) ; issue #8 (EV-TEV-01) fermée
+  - Livrables : docs/MLD.md (10 tables, notation textuelle + erDiagram) ; docs/cas-utilisation.md
+    (acteurs, diagramme de 18 cas, 4 fiches : E1, E5, E10, « Mes réservations ») ;
+    starter-kit/README.md : sections « Déploiement » et « Limites connues »
+  - Incident imposé INC-TEV-01 (US-72), issue #13 du dépôt de l'enseignant :
+    « option peut-être confirmée après 15 min » (E1)
+      · qualifié selon le protocole : analyse statique, puis 16 essais sur MySQL (interface avec onglet ancien,
+        API, formulaires forgés, bornes à la seconde), dont un onglet resté ouvert 15 min 20 s sans aucun SQL
+      · défaut E1 NON reproduit : 409 à chaque fois, base inchangée, créneau bien libéré (autre groupe 201)
+      · cause probable du signalement : la page de refus ressemblait à une confirmation (même titre,
+        récapitulatif, code de suivi), et « Libérer le créneau » restait affiché sur une option expirée,
+        avec un message faux (« le créneau est de nouveau proposé » alors qu'un autre groupe le tenait)
+      · corrigé : (1) page de refus explicite, titre « Réservation non enregistrée : option expirée »,
+        un message unique, disponibilité réelle du créneau calculée par le service (slotAfterExpiry) ;
+        (2) bouton masqué, annulation d'une option expirée refusée en 409 côté serveur ;
+        (3) durcissement : UPDATE conditionnel changeStatusIf + rowCount, relecture en FOR UPDATE
+      · rapport docs/incidents/INC-TEV-01.md, texte de l'issue de suivi et réponse à la testeuse
+        dans le même dossier ; preuves docs/preuves/inc-tev-01/
+Non terminé :
+  - commit et PR fix/inc-tev-01, création de l'issue de suivi, réponse sur #13
+Problèmes rencontrés :
+  - sous Windows, curl n'envoie pas en UTF-8 un nom de groupe accentué passé en argument
+    (« Groupe B (expirée) » → 422 « Indiquez le nom de votre groupe ») : noms écrits sans accent dans les essais
+  - le client mysql tourne en UTC (NOW() = 08:26 quand l'application est à 09:26) : pour vieillir une option,
+    SET time_zone = 'Europe/Paris' d'abord, sinon elle paraîtrait expirée une heure trop tôt
+Décisions importantes :
+  - une option expirée qu'on tente de « libérer » reçoit un 409 plutôt qu'une annulation silencieuse :
+    elle ne garde déjà plus rien, et la passer à ANNULEE effacerait qu'elle a expiré (historique, « Mes réservations »)
+  - le titre de la page de refus dit d'abord que rien n'a été fait, et pourquoi ; le nom de la salle passe en dessous
+  - le correctif ne touche pas à la règle E1 elle-même : l'expiration reste calculée, jamais écrite en base
+Tests effectués :
+  - tests/incident-inc-tev-01.php (nouveau, 92 vérifications) : 33 échecs sur l'ancien code (241987b), vert après
+  - tests/reservations.php : 3 vérifications ajoutées, 4 échecs avant, vert après
+  - composer test : 15 suites vertes, 0 échec ; E1, E5 et E10 inchangés
+  - vérification MySQL 8.4 après correction : 6 scénarios conformes, dont 2 confirmations simultanées → 1 seule CONFIRMEE (voir apres-correction.md)
+Reste : commit + PR fix/inc-tev-01, issue de suivi, réponse sur #13, puis extension E2 cet après-midi
+```
+
+### Jeudi 26/11 — après-midi
+
+```text
+Réalisé :
+  - Incident INC-TEV-01 commité (13bb2d1 livrables, b1d7d5e correctif) et poussé sur fix/inc-tev-01
+  - Extension E2 « Le mécanisme critique est hors service » (US-90 à US-92), branche feature/e2-equipement-critique
+      · US-90 : un incident OUVERT et bloquant sur un équipement critique ferme la salle à la réservation :
+        disponibilité SALLE_FERMEE (formulaire, fiche publique, GET /api/sessions), option et confirmation refusées (409)
+      · US-91 : les réservations confirmées des sessions à venir de la salle passent « à recontacter », sans être
+        supprimées ; liste « À recontacter » sur /gestion (contact, bouton « Recontacté »), compteur dans la vue
+      · US-92 : résoudre l'incident rouvre la salle tout de suite ; l'équipement redevient DISPONIBLE
+        quand il n'a plus d'incident bloquant ouvert
+      · migration 005_e2_equipement_critique.sql : colonne salle_fermee dans les deux vues, a_recontacter dans
+        v_dashboard_exploitation ; même condition dans IncidentRepository::ROOM_CLOSED_SQL
+  - Documentation : README (racine + starter-kit, dont la démo E2), API.md (SALLE_FERMEE), BACKLOG, CSV, Notion
+    (US-72 et US-90 à 92 passés à « Fait »), ROADMAP
+Non terminé :
+  - PR fix/inc-tev-01, issue de suivi, réponse sur #13
+  - commit de feature/e2-equipement-critique, captures E2 pour les preuves
+Problèmes rencontrés :
+  - le test US-62 compare search() à l'ancienne requête clé par clé : la nouvelle colonne salle_fermee le faisait
+    échouer ; la comparaison met cette colonne de côté et un test vérifie qu'elle vaut 0 sans panne
+  - SessionRepository::search() liste les colonnes de la vue une par une : sans y ajouter salle_fermee,
+    l'API voyait encore le créneau LIBRE (repéré par tests/extension-e2.php)
+Décisions importantes :
+  - la fermeture est calculée à partir des incidents ouverts, jamais écrite (comme l'expiration E1) :
+    impossible d'oublier de rouvrir la salle
+  - seul un incident bloquant sur un équipement CRITIQUE ferme les réservations ; un incident bloquant
+    sans équipement ou sur un équipement non critique garde l'état « Bloquée » du tableau de bord (US-28 inchangé)
+  - à la résolution, les groupes restent « à recontacter » jusqu'au clic sur « Recontacté » :
+    le responsable a pu leur annoncer l'annulation entre-temps
+  - SALLE_FERMEE passe avant COMPLET et EN_OPTION : c'est la vraie raison pour laquelle personne ne peut réserver
+Tests effectués :
+  - tests/extension-e2.php (nouveau, 46 vérifications) : non critique · critique · résolution, 2 incidents sur le
+    même équipement, sessions passées et autre salle non touchées, droits de « Recontacté »
+  - composer test : 16 suites vertes, 0 échec
+  - MySQL 8.4 (composer db:reset, migrations 001 à 005 sans erreur), application lancée, scénario joué en HTTP :
+      · panne du mécanisme critique déclarée par Camille → équipement HORS_SERVICE, sessions 2 et 3 de la salle 1
+        SALLE_FERMEE dans l'API, fiche publique et formulaire fermés, POST /api/reservations → 409 SALLE_FERMEE ;
+        « Les Curieux » (session 2) à recontacter, « Team Énigme » (session passée) non ; salle 2 intacte
+      · tableau de bord : « Réservations fermées », 1 groupe à recontacter ; résolution → équipement DISPONIBLE,
+        session 3 de nouveau LIBRE ; « Recontacté » : 403 pour un GM, 303 pour le responsable, puis 404
+      · panne du « Coffre à code » (non critique) → salle « bloquée » au tableau de bord mais toujours réservable
+      · base remise à zéro ensuite (db:reset)
+Reste : captures E2, commit et PR, puis vendredi gel et recette
+```
+
+## Vendredi 11 décembre 2026 — gel, recette et livraison (épic 7)
+
+### Fin de journée
+
+```text
+Réalisé :
+  - US-80 : gel du périmètre, recette docs/RECETTE.md : 26 essais HTTP sur MySQL 8.4 (base neuve par db:reset),
+    E1 (option, refus 409, API), E5 (conflit nommé, GM refusé), E10 (2/3 refusé, 3/3 PRETE, démarrage),
+    E2 (non critique sans effet, critique → SALLE_FERMEE, à recontacter, réouverture), droits, XSS, UTF-8
+  - US-82 : sauvegarde mysqldump, DROP DATABASE, restauration : comptes de 8 tables, 2 vues, procédure,
+    trigger, colonne salle_fermee identiques ; trigger et CALL sp_bilan_salle(1) fonctionnent après restauration
+  - US-81 : revue de sécurité (docs/SECURITE.md), avec preuve de concept sur les vrais services
+      · faille corrigée : « Mes réservations » listait toutes les réservations du contact. Un intrus posait une
+        option avec l'e-mail d'un autre, recevait son propre code et voyait (et pouvait annuler) les réservations
+        de la victime. La session retient maintenant les codes saisis ; formulaire « Ajouter une autre réservation »
+      · en-têtes HTTP : SecurityHeadersMiddleware (CSP stricte, X-Frame-Options, nosniff, Referrer-Policy)
+      · risques acceptés et documentés : limite d'essais par session, pas de limite sur la connexion du personnel
+        ni sur la pose d'options
+  - US-83 : README du starter-kit à jour (sécurité, sauvegarde testée, livraison) · US-85 : docs/DEMONSTRATION.md
+Problèmes rencontrés :
+  - le port 8080 était pris par un autre projet (iris) : les premières réponses HTTP ne venaient pas d'EscapeOps ;
+    recette faite sur 127.0.0.1:8099
+  - sous Git Bash, un accent passé en argument à curl.exe est recodé (page de code Windows) : description refusée
+    en 422. Envoyé depuis un fichier UTF-8, le texte est accepté : outil de test, pas l'application
+Décisions importantes :
+  - correctif de sécurité appliqué malgré le gel (le gel interdit d'ajouter, pas de corriger) ; effet : l'historique
+    d'un client regroupe les réservations dont il a saisi le code, et non plus toutes celles de son contact
+Tests effectués :
+  - composer test : 16 suites vertes (client-access.php : 38 vérifications, dont le scénario de l'intrus)
+  - recette HTTP T01 à T26 ; base remise à zéro ensuite (db:reset)
+Reste : commit, PR, tag v1.0, démonstration
+```

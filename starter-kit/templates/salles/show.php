@@ -6,7 +6,10 @@ $libelles = [
     'EN_OPTION' => 'En option',
     'COMPLET' => 'Complet',
     'FERME' => 'Fermé',
+    'SALLE_FERMEE' => 'Indisponible (équipement en panne)',
 ];
+// E2 : tous les créneaux à venir sont fermés en même temps, on l'explique une fois au-dessus du tableau.
+$salleFermee = in_array('SALLE_FERMEE', array_column($salle['sessions'], 'disponibilite'), true);
 require __DIR__ . '/../partials/header.php';
 ?>
 <p><a href="/">← Toutes les salles</a></p>
@@ -22,6 +25,10 @@ require __DIR__ . '/../partials/header.php';
 </section>
 
 <h2>Prochains créneaux</h2>
+
+<?php if ($salleFermee): ?>
+    <p class="alert alert-error" role="alert">Cette salle est momentanément fermée à la réservation : un équipement indispensable à la partie est hors service. Les groupes déjà inscrits seront recontactés.</p>
+<?php endif; ?>
 
 <?php if ($salle['sessions'] === []): ?>
     <p class="empty">Aucun créneau publié pour cette salle.</p>

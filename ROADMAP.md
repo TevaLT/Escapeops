@@ -1,6 +1,6 @@
 # Roadmap — EscapeOps
 
-**Semaine :** du lundi 23 au vendredi 27 novembre 2026 · **Mise à jour :** mercredi 25/11, soir
+**Semaine :** du lundi 23 au vendredi 27 novembre 2026 · **Mise à jour :** vendredi 11/12
 **Détail des tickets :** [BACKLOG.md](BACKLOG.md) · **Suivi au jour le jour :** [docs/journal.md](docs/journal.md)
 
 > Principe : un produit **testable et poussé chaque soir**. On ne commence pas une étape tant que la précédente n'est pas verte.
@@ -19,14 +19,21 @@
 | Hors backlog | Création de comptes GM par le responsable · « Mes réservations » (code de suivi + historique) | ✅ (PR #1, fusionnée) |
 | Mercredi après-midi | Épic 4 — API JSON (US-51 à US-55) | ✅ |
 | Mercredi soir | Épic 5 — SQL avancé (US-60 à US-65) | ✅ preuves dans `docs/preuves/US-65.md` |
-| | `composer test` | 14 suites, 431 vérifications vertes |
+| Jeudi matin | PR #5 fusionnée, issue #8 (EV-TEV-01) fermée | ✅ |
+| Jeudi matin | Livrables : `docs/MLD.md`, `docs/cas-utilisation.md`, sections « Déploiement » et « Limites connues » du README | ✅ commit 13bb2d1 |
+| Jeudi matin | Incident imposé INC-TEV-01 (US-72, issue #13) : défaut E1 non reproduit, affichage corrigé, écriture durcie | ✅ commit b1d7d5e, poussé · rapport `docs/incidents/INC-TEV-01.md` · 🟡 PR à ouvrir |
+| Jeudi après-midi | Extension E2 « équipement critique hors service » (US-90 à 92), branche `feature/e2-equipement-critique` | ✅ vérifiée sur MySQL · 🟡 commit prêt (avec l'épic 7) |
+| Vendredi 11/12 | Épic 7 : gel, recette (US-80), revue sécurité (US-81), sauvegarde et restauration (US-82), README final (US-83), script de démo (US-85) | ✅ · 🟡 commit, tag `v1.0` et démo |
+| | `composer test` | 16 suites vertes (dont `incident-inc-tev-01.php`, 92 vérifications, `extension-e2.php`, 46 vérifications, et `client-access.php`, 38 vérifications) |
 
-🌙 **Fin de mercredi 25/11 :** tout est commité et poussé (PR #1, #2 et #3 fusionnées, branche `docs/preuves-ev-tev-01` poussée). Notion est à jour (68 tickets : 52 faits, 16 à faire).
+☀️ **Vendredi 11/12 :** recette HTTP complète sur MySQL (26 essais, tous ✅, `docs/RECETTE.md`), restauration de la base testée, revue de sécurité (`docs/SECURITE.md`) : une faille corrigée sur « Mes réservations » (un intrus qui posait une option avec le contact d'un autre voyait ses réservations et leurs liens) et en-têtes HTTP ajoutés. Script de démonstration minuté : `docs/DEMONSTRATION.md`.
 
-⚠️ **À faire en premier jeudi matin :**
-1. Fusionner la PR `docs/preuves-ev-tev-01` (preuves des échanges avec la cliente, épic 9)
-2. Issue #8 : cocher les critères d'acceptation et les livrables, puis fermer le ticket
-3. Incident imposé (US-72) dès qu'il arrive ; en attendant, livrables manquants : cas d'utilisation, MLD, sections « Déploiement » et « Limites connues » du README
+⚠️ **Prochaines étapes (manuelles, sur GitHub) :**
+1. Commit et push de `feature/e2-equipement-critique` (E2 + épic 7)
+2. Ouvrir la PR `fix/inc-tev-01` → `main`, la fusionner, puis la PR `feature/e2-equipement-critique` → `main`
+3. Créer l'issue de suivi (texte : `docs/incidents/INC-TEV-01-issue-suivi.md`) et répondre sur #13 (`docs/incidents/INC-TEV-01-reponse-testeur.md`)
+4. Captures E2 dans `docs/preuves/e2/` (facultatif : la recette T13 à T18 décrit déjà le scénario)
+5. Tag `v1.0` sur `main`, puis répéter la démo (5 à 7 min)
 
 ---
 
@@ -63,9 +70,9 @@
 
 | # | Tâche | Ticket |
 |---|---|---|
-| 1 | Incident imposé : reproduire → diagnostiquer → corriger → test qui prouve le correctif → `templates/RAPPORT_INCIDENT.md` | US-72 |
-| 2 | Non-régression : `composer test` vert, E1/E5/E10 rejoués à la main | — |
-| 3 | **Si tout est vert :** extension n°1 **E2** (équipement critique HS) | US-90 à 92 |
+| 1 | ✅ Incident imposé : reproduire → diagnostiquer → corriger → test qui prouve le correctif → `templates/RAPPORT_INCIDENT.md` · fait jeudi matin : INC-TEV-01, `docs/incidents/INC-TEV-01.md`, `tests/incident-inc-tev-01.php` · commité et poussé (b1d7d5e), 🟡 PR à ouvrir | US-72 |
+| 2 | Non-régression : `composer test` vert ✅ (16 suites), E1/E5/E10 rejoués à la main ✅ (recette HTTP du 11/12, T01 à T12) | — |
+| 3 | ✅ **Si tout est vert :** extension n°1 **E2** (équipement critique HS) · fait jeudi après-midi : migration `005`, `tests/extension-e2.php` · vérifiée sur MySQL, 🟡 commit | US-90 à 92 |
 | 4 | Sinon, ou en plus : **E9**, peu coûteuse une fois `sp_bilan_salle` en place | US-96 à 98 |
 
 **✅ Jalon atteint si :** l'évolution et l'incident sont traçables (fiche + rapport + tests) et les trois règles restent stables.
@@ -76,19 +83,19 @@
 
 | # | Tâche | Ticket |
 |---|---|---|
-| 1 | **Gel du périmètre** : on n'ajoute plus rien, on corrige seulement | US-80 |
-| 2 | Recette complète (`templates/RECETTE.md`) | US-80 |
-| 3 | Revue sécurité : requêtes préparées, `e()` partout, CSRF, droits dans les services, pas de `.env` dans Git, limite de 5 essais sur « Mes réservations » | US-81 |
-| 4 | `mysqldump` puis restauration testée | US-82 |
+| 1 | ✅ **Gel du périmètre** : on n'ajoute plus rien, on corrige seulement | US-80 |
+| 2 | ✅ Recette complète : [`docs/RECETTE.md`](docs/RECETTE.md), 26 essais HTTP sur MySQL | US-80 |
+| 3 | ✅ Revue sécurité ([`docs/SECURITE.md`](docs/SECURITE.md), faille de « Mes réservations » corrigée, en-têtes HTTP ajoutés) : requêtes préparées, `e()` partout, CSRF, droits dans les services, pas de `.env` dans Git, limite de 5 essais sur « Mes réservations » | US-81 |
+| 4 | ✅ `mysqldump` puis restauration testée (base identique, recette T24) | US-82 |
 
 ## Jalon 5 — Vendredi après-midi : livraison
 
 | # | Tâche | Ticket |
 |---|---|---|
-| 1 | README final : installation, comptes de test, ordre des migrations, contrat API | US-83 |
+| 1 | ✅ README final : installation, comptes de test, ordre des migrations, contrat API | US-83 |
 | 2 | Captures de preuve (`docs/10-preuves-bts.md`) | — |
-| 3 | Tag `v1.0` | US-84 |
-| 4 | Démo de 5 à 7 min : option E1 qui bloque le groupe B → GM affecté et conflit E5 → checklist 2/3 puis 3/3 (E10) → démarrage. Bonus : « Mes réservations » et l'API | US-85 |
+| 3 | 🟡 Tag `v1.0` : sur `main` après la fusion des deux PR (commandes dans le README) | US-84 |
+| 4 | Démo de 5 à 7 min : option E1 qui bloque le groupe B → GM affecté et conflit E5 → checklist 2/3 puis 3/3 (E10) → démarrage. Bonus : « Mes réservations » et l'API · 🟡 script minuté prêt : [`docs/DEMONSTRATION.md`](docs/DEMONSTRATION.md) | US-85 |
 
 **✅ Jalon atteint si :** quelqu'un d'autre peut lancer, comprendre et vérifier le projet avec le seul README.
 

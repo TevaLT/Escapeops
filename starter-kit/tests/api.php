@@ -46,7 +46,7 @@ $controllers = [
     'apiSessions' => new SessionApiController(sessionService($database, $clock)),
     'apiReservations' => new ReservationApiController($reservations),
     'apiIncidents' => new IncidentApiController(
-        new IncidentService(new IncidentRepository($database), $roomsRepo, new EquipmentRepository($database), $sessionsRepo, $clock),
+        new IncidentService(new IncidentRepository($database), $roomsRepo, new EquipmentRepository($database), $sessionsRepo, new ReservationRepository($database), $clock),
         $auth
     ),
 ];

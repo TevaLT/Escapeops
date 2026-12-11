@@ -12,16 +12,21 @@ final class ClientAccess
 {
     private const CONTACT = 'client_contact';
     private const FAILURES = 'client_login_failures';
+    /** Codes de suivi saisis dans cette session : seules ces réservations sont montrées (US-81). */
+    private const CODES = 'client_codes';
 
     public function __construct(private SessionStorage $session)
     {
     }
 
     /** @param string $contactKey contact normalisé (TrackingCode::normalizeContact) */
-    public function login(string $contactKey, string $label): void
+    public function login(string $contactKey, string $label, string $code): void
     {
+        // Un second code saisi pour le même contact s'ajoute aux précédents ; un autre contact repart de zéro.
+        $codes = ($this->contact()['cle'] ?? null) === $contactKey ? $this->codes() : [];
         $this->session->regenerate();   // contre la fixation de session, comme pour le personnel
         $this->session->set(self::CONTACT, ['cle' => $contactKey, 'libelle' => $label]);
+        $this->session->set(self::CODES, array_values(array_unique([...$codes, $code])));
         $this->session->remove(self::FAILURES);
     }
 
@@ -38,7 +43,21 @@ final class ClientAccess
     public function logout(): void
     {
         $this->session->remove(self::CONTACT);
+        $this->session->remove(self::CODES);
         $this->session->regenerate();
+    }
+
+    /**
+     * Codes de suivi déjà prouvés dans cette session. Connaître le contact ne suffit pas :
+     * n'importe qui peut poser une option avec le contact d'un autre et recevoir son propre code.
+     *
+     * @return list<string>
+     */
+    public function codes(): array
+    {
+        $codes = $this->session->get(self::CODES, []);
+
+        return is_array($codes) ? array_values(array_filter($codes, 'is_string')) : [];
     }
 
     /** @return list<int> horodatages (secondes) des échecs récents */

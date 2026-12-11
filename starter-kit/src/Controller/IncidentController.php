@@ -90,6 +90,22 @@ final class IncidentController
         return $this->redirect($response, '/espace/incidents');
     }
 
+    /** US-91 : le groupe a été joint, sa réservation sort de la liste « À recontacter » du tableau de bord. */
+    public function markContacted(ServerRequestInterface $request, ResponseInterface $response, array $args): ResponseInterface
+    {
+        try {
+            $this->service->markContacted($this->auth->user(), (int) $args['id']);
+        } catch (NotFoundException) {
+            return $this->notFound($response, 'Réservation à recontacter');
+        } catch (AccessDeniedException $exception) {
+            return $this->denied($response, $exception);
+        }
+
+        $this->flash->success('Groupe marqué comme recontacté.');
+
+        return $this->redirect($response, '/gestion');
+    }
+
     private function form(ResponseInterface $response, array $values, array $errors = [], int $status = 200): ResponseInterface
     {
         return $this->renderer->render($response, 'espace/incidents/form', [

@@ -97,6 +97,7 @@ Les `POST` de l'API ne demandent pas de jeton CSRF : ils exigent `Content-Type: 
 | `EN_OPTION` | Une option de moins de 15 minutes le bloque (E1) ; `optionJusqua` donne l'heure à laquelle elle expire (sinon `null`) |
 | `COMPLET` | Une réservation est confirmée |
 | `FERME` | La session est passée, ou elle n'est plus ouverte |
+| `SALLE_FERMEE` | Extension E2 : un équipement critique de la salle est hors service (incident ouvert et bloquant) ; la salle rouvre dès que l'incident est résolu |
 
 **404** : `{"error":"ROOM_NOT_FOUND","message":"Salle introuvable."}`
 
@@ -152,7 +153,7 @@ Le **jeton** est la clé secrète de la réservation, comme le lien de suivi du 
 
 | Code | `error` | Quand |
 |---|---|---|
-| 409 | `SLOT_UNAVAILABLE` | Le créneau n'est pas `LIBRE` ; `disponibilite` dit pourquoi (`EN_OPTION`, `COMPLET`, `FERME`) et `message` donne l'heure de fin de l'option |
+| 409 | `SLOT_UNAVAILABLE` | Le créneau n'est pas `LIBRE` ; `disponibilite` dit pourquoi (`EN_OPTION`, `COMPLET`, `FERME`, `SALLE_FERMEE`) et `message` donne l'heure de fin de l'option |
 | 422 | `VALIDATION_ERROR` | `sessionId` absent ou invalide, nom de groupe vide, contact qui n'est ni un e-mail ni un téléphone, nombre de joueurs hors capacité |
 | 404 | `SESSION_NOT_FOUND` | Session inconnue |
 | 415 / 400 | `UNSUPPORTED_MEDIA_TYPE` / `BAD_REQUEST` | Corps qui n'est pas du JSON / JSON mal formé |
