@@ -4,7 +4,7 @@ Outil de réservation et d'exploitation pour **Les Archives Obscures**, un escap
 Stack : PHP 8.2+, Slim 4, Medoo/PDO, MySQL 8.4.
 
 **Règles contractuelles :** E1 (option de 15 min) · E5 (un game master ne peut pas se dédoubler) · E10 (checklist avant ouverture)
-**Extensions :** E2 (faite) · E6, E9 (non réalisées) · voir [BACKLOG.md](../BACKLOG.md) et [CAHIER_DES_CHARGES.md](../CAHIER_DES_CHARGES.md)
+**Extensions :** E2, E6, E9 (faites) · **Bonus :** calendrier, régie, taux d'occupation, historique de maintenance (v1.2) · voir [BACKLOG.md](../BACKLOG.md) et [CAHIER_DES_CHARGES.md](../CAHIER_DES_CHARGES.md)
 
 ```text
 HTTP → Slim (routes) → Controller → Service (règles métier) → Repository → Medoo/PDO → MySQL
@@ -112,6 +112,7 @@ Connexion : http://127.0.0.1:8080/connexion. Un game master accède à `/espace`
 | `GET /espace/sessions/{id}` | Fiche session : détail, réservations (option et son échéance), checklist d'ouverture et son historique, boutons de changement d'état autorisés |
 | `POST /espace/sessions/{id}/checklist` | Checklist d'ouverture (E10), game master affecté uniquement (403 sinon) : 3/3 → la session passe à « Prête » ; 2/3 → enregistrée, mais 422 « salle non prête » |
 | `POST /espace/sessions/{id}/etat` | Changer l'état (US-27) : le game master affecté démarre, termine ; seul le responsable annule. `PRETE` sans checklist 3/3 (POST forgé) → 422 ; `EN_COURS` sans game master → 422 (E5) |
+| `GET /espace/regie` | Bonus US-111 : écran « régie » ; pour chaque salle, la session en cours ou la prochaine, puis la suivante, avec le temps restant, le retard ou le délai avant le début ; actualisé toutes les 30 secondes |
 | `GET /espace/incidents` · `GET /espace/incidents/nouveau` · `POST /espace/incidents` | Incidents : liste, déclaration (US-26) |
 
 **Gestion** (`/gestion`, responsable et admin ; 403 pour un game master)
@@ -126,6 +127,8 @@ Connexion : http://127.0.0.1:8080/connexion. Un game master accède à `/espace`
 | `GET /gestion/salles` · `/nouvelle` · `/{id}` · `/{id}/modifier` · `POST /{id}/supprimer` | Salles (US-21) ; une salle qui a des sessions ou des incidents n'est pas supprimée |
 | `POST /gestion/salles/{id}/equipements` · `POST …/equipements/{eq}/retirer` | Affecter ou retirer un équipement (US-25, relation N–N) |
 | `GET /gestion/equipements` · `POST` | Catalogue des équipements, avec l'indicateur « critique » |
+| `GET /gestion/sessions/calendrier?semaine=AAAA-MM-JJ` | Bonus US-110 : planning de la semaine (lundi à dimanche) ; sans date ou date invalide → semaine courante |
+| `GET /gestion/occupation?jours=7\|30\|90` | Bonus US-113 : taux d'occupation par salle (sessions proposées hors annulées, occupées = au moins une réservation confirmée) ; 30 jours par défaut |
 | `GET /gestion/game-masters` · `/{id}` | Fiches game master et leurs sessions (US-24) |
 | `GET /gestion/game-masters/nouveau` · `POST /gestion/game-masters` | Ajouter un game master : prénom, nom, e-mail (identifiant), mot de passe initial (10 caractères minimum, lettre et chiffre, confirmé). Le rôle est toujours `GAME_MASTER` : un champ `role` forgé est ignoré. 422 si e-mail déjà utilisé ou champ invalide, 403 pour un game master |
 | `POST /gestion/incidents/{id}/resoudre` | Résoudre un incident (US-26). Si c'était le dernier incident bloquant de l'équipement, il redevient disponible et la salle rouvre à la réservation (E2, US-92) |
@@ -193,6 +196,8 @@ composer test
 - `tests/incident-inc-tev-01.php` : **incident INC-TEV-01** (US-72) à travers la vraie application : confirmation d'une option expirée refusée par le site, l'API et un POST forgé, base inchangée ; bornes (1 s avant, pile, 1 s après) ; page de refus explicite (« Réservation non enregistrée : option expirée ») avec la disponibilité réelle du créneau ; pas de bouton « Libérer » ni d'annulation d'une option expirée ; écriture conditionnelle (`changeStatusIf`) quand la ligne change entre la lecture et l'écriture.
 - `tests/extension-e2.php` : **extension E2** (US-90 à US-92) : incident bloquant sur un équipement non critique, non bloquant sur un critique, ou sans équipement → salle toujours réservable ; incident bloquant sur un équipement critique → `SALLE_FERMEE` partout (formulaire, fiche publique, `GET /api/sessions`), option et confirmation refusées, autre salle intacte ; réservations confirmées à venir « à recontacter », sans suppression (ni les sessions passées, ni l'autre salle) ; liste et compteur du tableau de bord ; deux incidents sur le même équipement : la salle ne rouvre qu'au second résolu ; « Recontacté » réservé au responsable.
 - `tests/extension-e6.php` : **extension E6** (US-93 à US-95) : un incident mineur ne change rien ; un incident critique (bloquant ou non) interrompt la partie en cours de sa salle, et seulement elle ; reprise et annulation refusées au game master (403) et autorisées au responsable ; un état « Interrompue » envoyé à la main est refusé ; historique des états (trigger US-60) ; libellé « Reprendre la partie ».
+- `tests/bonus-calendrier-regie.php` : **bonus US-110 et US-111** : lundi de la semaine (mercredi, dimanche, dates invalides), 7 jours ; calendrier refusé au game master et à l'anonyme, sessions rangées par jour, session annulée présente, semaine suivante exclue ; états de la régie (en cours, dépassement, en retard, à venir, interrompue, terminée) et minutes aux bornes ; régie ouverte au game master, salle sans session, sessions d'hier, de demain, terminées et annulées exclues, ordre par heure.
+- `tests/bonus-occupation-maintenance.php` : **bonus US-113 et US-114** : périodes acceptées (7, 30, 90, sinon 30), pourcentages arrondis, taux nul sans session ; annulées exclues, option en attente non comptée, fenêtre de 30 et 90 jours, total ; historique des contrôles du plus récent au plus ancien, refusé au game master.
 - `tests/extension-e9.php` : **extension E9** (US-96 à US-98) : 9 parties terminées sans badge, 10 avec badge « Contrôle à prévoir » ; annulées et interrompues ignorées ; contrôle refusé au game master et à l'anonyme, salle inconnue, commentaire trop long ; le contrôle du responsable remet le compteur à zéro, puis une nouvelle partie compte 1 ; badge du tableau de bord.
 
 Les tests métier utilisent `tests/support/bootstrap.php` : une base SQLite en mémoire au schéma équivalent à `001_schema.sql` (avec les deux vues dans leur version de `005`, et une version SQLite du trigger ; la procédure, absente de SQLite, est remplacée par la même requête dans `RoomRepository`), recréée pour chaque fichier. Les vrais services et repositories tournent dessus, sans MySQL.

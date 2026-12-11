@@ -529,3 +529,23 @@ Tests effectués :
   - composer test : 18 suites vertes (extension-e6.php : 23 vérifications, extension-e9.php : 19)
   - recette HTTP sur MySQL, base remise à zéro ensuite
 ```
+
+### 11/12, suite : version v1.2 (bonus)
+
+```text
+Réalisé :
+  - US-110 planning en calendrier (GET /gestion/sessions/calendrier), US-111 écran régie (GET /espace/regie),
+    US-113 taux d'occupation (GET /gestion/occupation), US-114 historique de maintenance (fiche salle)
+  - répartition : calendrier et régie codés par Codex, occupation et historique par agy (en parallèle,
+    fichiers séparés) ; routes, menu, en-tête et relecture faits ensuite
+  - recette MySQL T37 à T44, captures docs/preuves/bonus, CHANGELOG.md
+Décisions importantes :
+  - pas de JavaScript : la régie s'actualise par <meta http-equiv="refresh" content="30"> (variable $rafraichir
+    de l'en-tête), compatible avec la CSP (aucun script)
+  - « session occupée » = au moins une réservation CONFIRMEE ; une option en attente ne compte pas
+  - QR code de check-in (US-112) reporté : il demande une bibliothèque externe, à valider avant de l'installer
+Tests effectués :
+  - composer test : 20 suites vertes (bonus-calendrier-regie.php : 27 vérifications,
+    bonus-occupation-maintenance.php : 24)
+  - recette HTTP sur MySQL, base remise à zéro ensuite
+```

@@ -106,7 +106,7 @@
 
 1. ✅ Extensions E6 (partie interrompue, US-93 à 95) et E9 (maintenance après dix parties, US-96 à 98) : faites le 11/12, version `v1.1`
 2. Pistes déjà notées dans le journal : changement de mot de passe par le game master, limitation des essais de « Mes réservations » par adresse IP
-3. Bonus du backlog : planning en calendrier, écran « régie », QR code de check-in, taux d'occupation
+3. ✅ Bonus du backlog : planning en calendrier, écran « régie », taux d'occupation et historique de maintenance (US-110, 111, 113, 114), faits le 11/12, version `v1.2` ; QR code de check-in (US-112) en attente
 
 ## Points de vigilance
 

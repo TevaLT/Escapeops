@@ -45,6 +45,15 @@ final class SessionRepository
             $params['jour'] = $criteria['day']->setTime(0, 0)->format(self::FORMAT);
             $params['lendemain'] = $criteria['day']->setTime(0, 0)->modify('+1 day')->format(self::FORMAT);
         }
+        if (isset($criteria['range']) && is_array($criteria['range'])) {
+            /** @var DateTimeImmutable $from */
+            $from = $criteria['range'][0];
+            /** @var DateTimeImmutable $to */
+            $to = $criteria['range'][1];
+            $where[] = 'v.date_debut >= :debut_plage AND v.date_debut < :fin_plage';
+            $params['debut_plage'] = $from->format(self::FORMAT);
+            $params['fin_plage'] = $to->format(self::FORMAT);
+        }
         if (isset($criteria['room'])) {
             $where[] = 'v.id_salle = :salle';
             $params['salle'] = (int) $criteria['room'];
@@ -73,6 +82,12 @@ final class SessionRepository
         $statement->execute($params);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** Sessions dont le début est dans [from, to[, avec les colonnes du planning détaillé. */
+    public function between(DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
+        return $this->search(['range' => [$from, $to]]);
     }
 
     /** Une session avec sa salle, son game master et son groupe (fiche session). */

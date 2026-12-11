@@ -196,9 +196,17 @@ Ajoutées après le démarrage, une fois les règles contractuelles vertes (fusi
 
 ---
 
-## Bonus (Could, après les extensions)
+## Bonus (Could, après les extensions) · *Vendredi 11/12*
 
-Planning en calendrier · écran « régie » sur tablette · QR code de check-in · taux d'occupation · historique de maintenance
+Faits après la v1.1, sans migration ni bibliothèque ajoutée. Preuves : [docs/preuves/bonus/](docs/preuves/bonus/README.md).
+
+| ID | Priorité | Ticket | Critères d'acceptation |
+|---|---|---|---|
+| ✅ US-110 | C | Planning en calendrier (`GET /gestion/sessions/calendrier`) | Grille de 7 jours du lundi au dimanche, semaine précédente / suivante, date invalide → semaine courante ; sessions annulées barrées ; responsable et admin seulement (403 pour un game master) · `tests/bonus-calendrier-regie.php` |
+| ✅ US-111 | C | Écran « régie » sur tablette (`GET /espace/regie`) | Pour chaque salle : session en cours ou prochaine, puis la suivante ; temps restant, dépassement, retard ou délai avant le début ; actualisation toutes les 30 s ; tout le personnel · `tests/bonus-calendrier-regie.php` |
+| ⬜ US-112 | C | QR code de check-in | En attente : demande d'installer une bibliothèque de génération de QR code (`chillerlan/php-qrcode`), à valider |
+| ✅ US-113 | C | Taux d'occupation (`GET /gestion/occupation`) | Par salle sur 7, 30 ou 90 jours : sessions proposées (hors annulées), sessions occupées (au moins une réservation confirmée), taux et total ; responsable et admin · `tests/bonus-occupation-maintenance.php` |
+| ✅ US-114 | C | Historique de maintenance | Liste des contrôles (date, responsable, commentaire) sur la fiche salle de gestion, du plus récent au plus ancien · `tests/bonus-occupation-maintenance.php` |
 
 ## Hors périmètre (Won't)
 

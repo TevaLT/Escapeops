@@ -50,6 +50,30 @@ final class SessionController
         ]);
     }
 
+    /** Vue calendrier réservée aux responsables et administrateurs. */
+    public function calendar(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
+    {
+        try {
+            $calendar = $this->service->week($this->auth->user(), $request->getQueryParams()['semaine'] ?? null);
+        } catch (AccessDeniedException $exception) {
+            return $this->denied($response, $exception);
+        }
+
+        return $this->renderer->render($response, 'gestion/sessions/calendrier', $calendar);
+    }
+
+    /** Écran de régie accessible à tout membre du personnel. */
+    public function controlRoom(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
+    {
+        try {
+            $data = $this->service->controlRoom($this->auth->user());
+        } catch (AccessDeniedException $exception) {
+            return $this->denied($response, $exception);
+        }
+
+        return $this->renderer->render($response, 'espace/regie', $data);
+    }
+
     public function create(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
         return $this->form($response, null, ['salle' => '', 'debut' => '', 'game_master' => '']);

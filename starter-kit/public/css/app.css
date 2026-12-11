@@ -295,3 +295,81 @@ button.button { border: 0; cursor: pointer; font-size: 1rem; }
     .about { grid-template-columns: 1fr; padding: 1.25rem; }
     .about-facts { border-left: 0; padding: 0; flex-direction: row; flex-wrap: wrap; gap: 1.25rem; }
 }
+
+/* Bonus : calendrier et régie */
+.calendrier-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 0 1.25rem;
+    font-family: system-ui, sans-serif;
+}
+.calendrier {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: .75rem;
+}
+.calendrier-jour {
+    min-width: 0;
+    padding: .8rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: .7rem;
+}
+.calendrier-jour.aujourdhui { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.calendrier-jour h2 { margin: 0 0 .75rem; font: 700 1rem system-ui, sans-serif; }
+.calendrier-session {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    margin: 0 0 .65rem;
+    padding: .65rem;
+    color: var(--text);
+    background: color-mix(in srgb, var(--field) 75%, transparent);
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+    font: .85rem/1.35 system-ui, sans-serif;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+.calendrier-session:hover { border-color: var(--accent); }
+.calendrier-session.annulee { opacity: .62; text-decoration: line-through; }
+.calendrier-session .badge { width: fit-content; text-decoration: none; }
+.calendrier-session strong { white-space: nowrap; font-size: .9rem; }
+.regie-entete { text-align: center; }
+.regie-entete .regie-heure { margin: .25rem 0 1rem; color: var(--accent); font: 700 clamp(3rem, 9vw, 6rem)/1 system-ui, sans-serif; }
+.regie-salles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.25rem; }
+.regie-salle {
+    padding: 1.5rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: .9rem;
+}
+.regie-salle h2 { margin: 0 0 1rem; font-size: clamp(1.5rem, 3vw, 2rem); }
+.regie-session {
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+    margin: 0 0 1rem;
+    padding: 1rem;
+    color: var(--text);
+    background: color-mix(in srgb, var(--field) 75%, transparent);
+    border: 1px solid var(--line);
+    border-radius: .7rem;
+    font: 1.2rem/1.4 system-ui, sans-serif;
+    text-decoration: none;
+}
+.regie-session:hover { border-color: var(--accent); }
+.regie-session strong { font-size: 1.55rem; }
+.regie-session .badge { width: fit-content; }
+.regie-prochain-label { color: var(--muted); font-size: .9rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.regie-etat { font-size: 1.35rem; font-weight: 800; }
+.regie-etat-en_cours { color: var(--ok); }
+.regie-etat-interrompue { color: var(--warn); }
+.regie-etat-depassement, .regie-etat-en_retard { color: var(--ko); }
+.regie-etat-a_venir { color: var(--accent); }
+.regie-etat-terminee { color: var(--muted); }
+@media (max-width: 899px) {
+    .calendrier { grid-template-columns: 1fr; }
+    .calendrier-jour { padding: 1rem; }
+}
