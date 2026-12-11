@@ -146,12 +146,12 @@
 
 | ID | Priorité | Ticket | Critères d'acceptation |
 |---|---|---|---|
-| US-80 | M | Gel du périmètre et recette complète | `templates/RECETTE.md` rempli |
-| US-81 | M | Vérification sécurité | Requêtes préparées, échappement à l'affichage (XSS), CSRF, droits, pas de secret dans Git |
-| US-82 | M | Sauvegarde et restauration de la BDD | `mysqldump` puis restauration testée |
-| 🟡 US-83 | M | README final | Installation, comptes de test, ordre des migrations · jeudi 26 : sections « Déploiement » et « Limites connues » de `starter-kit/README.md` rédigées |
-| US-84 | M | Release Git (tag `v1.0`) | |
-| US-85 | M | Démonstration de 5 à 7 minutes | Scénario : option E1 qui bloque le groupe B → GM affecté et conflit E5 → checklist 2/3 puis 3/3 (E10) → démarrage |
+| ✅ US-80 | M | Gel du périmètre et recette complète | `templates/RECETTE.md` rempli · fait le 11/12 : [`docs/RECETTE.md`](docs/RECETTE.md), 26 essais HTTP sur MySQL (E1, E5, E10, E2, API, droits, XSS, sauvegarde), tous ✅ |
+| ✅ US-81 | M | Vérification sécurité | Requêtes préparées, échappement à l'affichage (XSS), CSRF, droits, pas de secret dans Git · fait le 11/12 : [`docs/SECURITE.md`](docs/SECURITE.md) ; corrigé : « Mes réservations » ne montre plus que les réservations dont le code a été saisi (un intrus voyait celles d'un autre contact), en-têtes HTTP (CSP…) ; risques acceptés documentés |
+| ✅ US-82 | M | Sauvegarde et restauration de la BDD | `mysqldump` puis restauration testée · fait le 11/12 : base supprimée puis restaurée, contenu, vues, procédure, trigger et accents identiques (recette T24) |
+| ✅ US-83 | M | README final | Installation, comptes de test, ordre des migrations · jeudi 26 : sections « Déploiement » et « Limites connues » de `starter-kit/README.md` rédigées · 11/12 : sécurité, sauvegarde testée et livraison à jour |
+| 🟡 US-84 | M | Release Git (tag `v1.0`) | Commandes prêtes (README, « Livraison ») : tag annoté sur `main` après la fusion des deux PR |
+| 🟡 US-85 | M | Démonstration de 5 à 7 minutes | Scénario : option E1 qui bloque le groupe B → GM affecté et conflit E5 → checklist 2/3 puis 3/3 (E10) → démarrage · script minuté : [`docs/DEMONSTRATION.md`](docs/DEMONSTRATION.md) (données vérifiées en recette) |
 
 ---
 
@@ -161,9 +161,9 @@
 
 | ID | Ticket | Critères d'acceptation |
 |---|---|---|
-| US-90 | Un incident bloquant sur un équipement critique empêche les nouvelles réservations de la salle | Équipement non critique : pas de blocage |
-| US-91 | Les réservations confirmées passent « à recontacter », sans être supprimées | Liste visible au tableau de bord (s'appuie sur `v_dashboard_exploitation`) |
-| US-92 | Résoudre l'incident débloque la salle | Tests : non critique · critique · résolution |
+| ✅ US-90 | Un incident bloquant sur un équipement critique empêche les nouvelles réservations de la salle | Équipement non critique : pas de blocage · fait : `SlotAvailability::SALLE_FERMEE` (formulaire, fiche salle, API), option et confirmation refusées ; colonne `salle_fermee` des vues (migration `005_e2_equipement_critique.sql`) |
+| ✅ US-91 | Les réservations confirmées passent « à recontacter », sans être supprimées | Liste visible au tableau de bord (s'appuie sur `v_dashboard_exploitation`) · fait : liste « À recontacter » sur `/gestion` avec le contact, compteur `a_recontacter` de la vue, bouton « Recontacté » (`POST /gestion/reservations/{id}/recontactee`) |
+| ✅ US-92 | Résoudre l'incident débloque la salle | Tests : non critique · critique · résolution · fait : la fermeture est calculée (jamais écrite), l'équipement redevient `DISPONIBLE` quand il n'a plus d'incident bloquant ouvert ; `tests/extension-e2.php` (46 vérifications) |
 
 ### Extension 2 — E6 « Partie interrompue » · **C**
 

@@ -87,8 +87,8 @@ $incidentRepository = new IncidentRepository($database);
 $roomService = new RoomService($roomRepository, $clock);
 $sessionService = sessionService($database, $clock);
 $equipmentService = new EquipmentService($equipmentRepository, $roomRepository, $clock);
-$incidentService = new IncidentService($incidentRepository, $roomRepository, $equipmentRepository, $sessionRepository, $clock);
-$dashboardService = new DashboardService(new DashboardRepository($database), $incidentRepository, $sessionService, $clock);
+$incidentService = new IncidentService($incidentRepository, $roomRepository, $equipmentRepository, $sessionRepository, $reservationRepository, $clock);
+$dashboardService = new DashboardService(new DashboardRepository($database), $incidentRepository, $sessionService, $reservationRepository, $clock);
 $service = new ReservationService($sessionRepository, $reservationRepository, $clock);   // un seul service, site + API
 
 $controllers = [

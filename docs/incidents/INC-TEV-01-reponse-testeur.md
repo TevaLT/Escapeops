@@ -23,7 +23,7 @@ Nous avons refait votre manipulation sur une copie de test de l’application, a
 
 Vous avez raison sur un point : l’écran affiché après un refus **ressemble trop à un écran de confirmation**. Il garde le même titre, le récapitulatif de la réservation et le code de suivi. Le refus n’apparaît que dans un bandeau. On peut facilement croire que la réservation est faite. Nous avons aussi repéré que le bouton « Libérer le créneau » restait affiché sur une option déjà expirée, avec un message inexact.
 
-Ces deux écrans **ont été corrigés** : en cas de refus, la page affiche désormais clairement « Réservation non enregistrée : option expirée » et indique si le créneau est encore libre ou s’il a été repris par un autre groupe. Le bouton « Libérer le créneau » n’apparaît plus sur une option expirée. La correction est disponible dans la version *[À COMPLÉTER : version ou commit]*.
+Ces deux écrans **ont été corrigés** : en cas de refus, la page affiche désormais clairement « Réservation non enregistrée : option expirée » et indique si le créneau est encore libre ou s’il a été repris par un autre groupe. Le bouton « Libérer le créneau » n’apparaît plus sur une option expirée. La correction est disponible dans la version du commit `b1d7d5e` (branche `fix/inc-tev-01`).
 
 **Pour la prochaine fois**
 

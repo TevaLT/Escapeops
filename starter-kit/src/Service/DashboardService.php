@@ -6,6 +6,7 @@ namespace App\Service;
 
 use App\Repository\DashboardRepository;
 use App\Repository\IncidentRepository;
+use App\Repository\ReservationRepository;
 use App\Support\Clock;
 
 /**
@@ -21,6 +22,7 @@ final class DashboardService
         private DashboardRepository $dashboard,
         private IncidentRepository $incidents,
         private SessionService $sessions,
+        private ReservationRepository $reservations,
         private Clock $clock
     ) {
     }
@@ -36,6 +38,8 @@ final class DashboardService
             'prochaines' => $this->sessions->upcoming(8),
             'incidents' => $this->incidents->list('OUVERT'),
             'salles' => $rooms,
+            // US-91 : groupes à prévenir (équipement critique hors service, ou session annulée).
+            'a_recontacter' => $this->reservations->toRecontact(),
         ];
     }
 

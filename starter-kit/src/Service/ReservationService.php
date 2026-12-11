@@ -32,6 +32,10 @@ final class ReservationService
     public const MAX_GROUP = 100;
     public const MAX_CONTACT = 150;
 
+    /** E2 (US-90) : message unique, sur le site comme dans l'API. */
+    private const ROOM_CLOSED = 'Cette salle est momentanément fermée à la réservation : un équipement indispensable '
+        . 'à la partie est hors service. Réessayez plus tard ou choisissez une autre salle.';
+
     public function __construct(
         private SessionRepository $sessions,
         private ReservationRepository $reservations,
@@ -136,6 +140,7 @@ final class ReservationService
                 SlotAvailability::LIBRE => 'Le créneau est encore libre : vous pouvez poser une nouvelle option.',
                 SlotAvailability::EN_OPTION => 'Le créneau a été repris par un autre groupe, qui le garde en option jusqu\'à '
                     . heure_fr((string) $info['option_expire_le']) . ' : il sera de nouveau proposé si cette option n\'est pas confirmée.',
+                SlotAvailability::SALLE_FERMEE => self::ROOM_CLOSED,
                 SlotAvailability::COMPLET => 'Le créneau a été réservé par un autre groupe : il n\'est plus disponible.',
                 default => 'Le créneau n\'est plus réservable : la partie a commencé ou la session a été annulée.',
             },
@@ -301,6 +306,7 @@ final class ReservationService
     private static function reason(string $availability, array $info): string
     {
         return match ($availability) {
+            SlotAvailability::SALLE_FERMEE => self::ROOM_CLOSED,
             SlotAvailability::COMPLET => 'Ce créneau est déjà réservé par un autre groupe.',
             SlotAvailability::EN_OPTION => 'Ce créneau est en option jusqu\'à ' . heure_fr((string) $info['option_expire_le'])
                 . ' : réessayez après cette heure, il sera libéré si l\'option n\'est pas confirmée.',

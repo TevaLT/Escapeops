@@ -27,7 +27,7 @@ $database = testDatabase();
 $clock = new FixedClock(new DateTimeImmutable('2026-11-24 12:00:00'));
 $sessionsRepo = new SessionRepository($database);
 $incidentsRepo = new IncidentRepository($database);
-$incidents = new IncidentService($incidentsRepo, new RoomRepository($database), new EquipmentRepository($database), $sessionsRepo, $clock);
+$incidents = new IncidentService($incidentsRepo, new RoomRepository($database), new EquipmentRepository($database), $sessionsRepo, new ReservationRepository($database), $clock);
 
 $inRoom1 = addSession($database, 1, '2026-11-24 18:00:00', '2026-11-24 19:00:00', 'PREVUE', 3);
 $inRoom2 = addSession($database, 2, '2026-11-24 18:00:00', '2026-11-24 19:00:00');
@@ -72,6 +72,7 @@ $dashboard = new DashboardService(
     new DashboardRepository($database),
     $incidentsRepo,
     sessionService($database, $clock),
+    new ReservationRepository($database),
     $clock
 );
 $incidents->report($camille, $report(['salle' => '2', 'gravite' => 'CRITIQUE', 'est_bloquant' => '1']));

@@ -62,7 +62,8 @@ final class SessionRepository
         }
 
         $sql = 'SELECT v.id_session, v.id_salle, v.id_game_master, v.date_debut, v.date_fin, v.statut,
-                       v.salle, v.gm_prenom, v.gm_nom, v.groupe, v.option_groupe, v.option_expire_le
+                       v.salle, v.gm_prenom, v.gm_nom, v.groupe, v.option_groupe, v.option_expire_le,
+                       v.salle_fermee
                   FROM v_planning_detaille v'
             . ($where === [] ? '' : ' WHERE ' . implode(' AND ', $where))
             . ' ORDER BY v.date_debut, v.salle'
@@ -107,7 +108,8 @@ final class SessionRepository
                     (SELECT COUNT(*) FROM reservation r
                       WHERE r.id_session = s.id_session AND r.statut = 'CONFIRMEE') AS nb_confirmees,
                     (SELECT MAX(r.date_expiration) FROM reservation r
-                      WHERE r.id_session = s.id_session AND r.statut = 'EN_ATTENTE') AS option_expire_le
+                      WHERE r.id_session = s.id_session AND r.statut = 'EN_ATTENTE') AS option_expire_le, "
+            . sprintf(IncidentRepository::ROOM_CLOSED_SQL, 's.id_salle') . " AS salle_fermee
                FROM session s
                JOIN salle sa ON sa.id_salle = s.id_salle
               WHERE s.id_session = :id"

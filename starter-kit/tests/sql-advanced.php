@@ -101,7 +101,16 @@ $legacy = $database->pdo->query(
        LEFT JOIN utilisateur gm ON gm.id_utilisateur = s.id_game_master
       ORDER BY s.date_debut, sa.nom"
 )->fetchAll(PDO::FETCH_ASSOC);
-check('US-62 search() par la vue : mêmes lignes, mêmes clés, même ordre', $legacy, $sessions->search());
+// E2 (005) ajoute la colonne salle_fermee à la vue : on la met de côté pour comparer à la requête d'avant.
+$viaView = $sessions->search();
+check('US-62 search() par la vue : mêmes lignes, mêmes clés, même ordre', $legacy, array_map(
+    static fn (array $row): array => array_diff_key($row, ['salle_fermee' => true]),
+    $viaView
+));
+check('E2 salle_fermee : 0 partout sans incident sur un équipement critique', ['0'], array_values(array_unique(array_map(
+    static fn (array $row): string => (string) $row['salle_fermee'],
+    $viaView
+))));
 
 $detail = $sessions->detail($id);
 check('US-62 détail : salle, game master et groupe confirmé', ['Le Cabinet des Ombres', 'David', 'Les Curieux'], [$detail['salle'], $detail['gm_prenom'], $detail['groupe']]);

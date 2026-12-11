@@ -127,7 +127,8 @@ function testDatabase(): Medoo
             id_responsable INTEGER NOT NULL REFERENCES utilisateur (id_utilisateur),
             date_controle TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, commentaire TEXT NULL);
 
-         -- Vues de 002_vues.sql : même définition, le SQL est compatible SQLite.
+         -- Vues de 002_vues.sql, dans leur version de 005_e2_equipement_critique.sql (colonnes salle_fermee
+         -- et a_recontacter) : même définition, le SQL est compatible SQLite.
          CREATE VIEW v_planning_detaille AS
          SELECT s.id_session, s.id_salle, s.id_game_master, s.date_debut, s.date_fin, s.statut,
                 sa.nom AS salle, gm.prenom AS gm_prenom, gm.nom AS gm_nom,
@@ -137,7 +138,11 @@ function testDatabase(): Medoo
                   WHERE r.id_session = s.id_session AND r.statut = 'EN_ATTENTE'
                   ORDER BY r.date_expiration DESC LIMIT 1) AS option_groupe,
                 (SELECT MAX(r.date_expiration) FROM reservation r
-                  WHERE r.id_session = s.id_session AND r.statut = 'EN_ATTENTE') AS option_expire_le
+                  WHERE r.id_session = s.id_session AND r.statut = 'EN_ATTENTE') AS option_expire_le,
+                CASE WHEN EXISTS (SELECT 1 FROM incident i JOIN equipement e ON e.id_equipement = i.id_equipement
+                                   WHERE i.id_salle = s.id_salle AND i.statut = 'OUVERT'
+                                     AND i.est_bloquant = 1 AND e.est_critique = 1)
+                     THEN 1 ELSE 0 END AS salle_fermee
            FROM session s
            JOIN salle sa ON sa.id_salle = s.id_salle
            LEFT JOIN utilisateur gm ON gm.id_utilisateur = s.id_game_master;
@@ -151,7 +156,13 @@ function testDatabase(): Medoo
                   WHERE s.id_salle = sa.id_salle AND s.statut = 'EN_COURS') AS parties_en_cours,
                 CASE WHEN EXISTS (SELECT 1 FROM incident i
                                    WHERE i.id_salle = sa.id_salle AND i.statut = 'OUVERT' AND i.est_bloquant = 1)
-                     THEN 1 ELSE 0 END AS est_bloquee
+                     THEN 1 ELSE 0 END AS est_bloquee,
+                CASE WHEN EXISTS (SELECT 1 FROM incident i JOIN equipement e ON e.id_equipement = i.id_equipement
+                                   WHERE i.id_salle = sa.id_salle AND i.statut = 'OUVERT'
+                                     AND i.est_bloquant = 1 AND e.est_critique = 1)
+                     THEN 1 ELSE 0 END AS salle_fermee,
+                (SELECT COUNT(*) FROM reservation r JOIN session s ON s.id_session = r.id_session
+                  WHERE s.id_salle = sa.id_salle AND r.statut = 'CONFIRMEE' AND r.a_recontacter = 1) AS a_recontacter
            FROM salle sa;
 
          -- Trigger de 004_triggers.sql, en syntaxe SQLite (WHEN au lieu de IF, IS NOT au lieu de <=>).

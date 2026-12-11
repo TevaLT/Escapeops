@@ -94,5 +94,7 @@ return static function (App $app, array $controllers, Auth $auth, ViewRenderer $
 
         // Résolution d'un incident (US-26)
         $group->post('/incidents/{id:[0-9]+}/resoudre', [$c['incidents'], 'resolve']);
+        // E2 (US-91) : groupe d'une réservation « à recontacter » joint par le responsable
+        $group->post('/reservations/{id:[0-9]+}/recontactee', [$c['incidents'], 'markContacted']);
     })->add(new RequireRole($auth, $renderer, ...Authorization::PLANNING_MANAGERS));
 };

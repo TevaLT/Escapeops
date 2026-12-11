@@ -14,7 +14,7 @@ Projet BTS SIO SLAM · semaine du 23 au 27 novembre 2026 · PHP 8.2+, Slim 4, Me
 | Type | Règles |
 |---|---|
 | Contractuelles | **E1** Une option pendant quinze minutes · **E5** Un game master ne peut pas se dédoubler · **E10** Checklist avant ouverture |
-| Extensions | E2 Équipement critique hors service · E6 Partie interrompue · E9 Maintenance après dix parties |
+| Extensions | **E2** Équipement critique hors service (faite le 26/11) · E6 Partie interrompue · E9 Maintenance après dix parties |
 
 Détail et cas de refus : [CHOIX_REGLES.md](CHOIX_REGLES.md).
 
@@ -55,6 +55,9 @@ Les fois suivantes, le conteneur existe déjà : `docker start escapeops-db` suf
 | [docs/journal.md](docs/journal.md) | Journal de bord quotidien |
 | [starter-kit/docs/API.md](starter-kit/docs/API.md) | Contrat de l'API JSON |
 | [docs/preuves/US-65.md](docs/preuves/US-65.md) | Preuves du SQL avancé : trigger avant/après, CALL, vues et pages qui en dépendent |
+| [docs/RECETTE.md](docs/RECETTE.md) | Rapport de recette (US-80) : 26 essais HTTP sur MySQL, règles E1, E5, E10, extension E2, API, droits, sauvegarde |
+| [docs/SECURITE.md](docs/SECURITE.md) | Revue de sécurité (US-81) : points vérifiés, défauts corrigés, risques acceptés |
+| [docs/DEMONSTRATION.md](docs/DEMONSTRATION.md) | Scénario minuté de la démonstration (US-85) |
 | [docs/incidents/INC-TEV-01.md](docs/incidents/INC-TEV-01.md) | Rapport de l'incident imposé INC-TEV-01 (US-72) : qualification, 16 essais, diagnostic, correction, tests · avec le [texte de l'issue de suivi](docs/incidents/INC-TEV-01-issue-suivi.md) et la [réponse à la testeuse](docs/incidents/INC-TEV-01-reponse-testeur.md) |
 | [docs/preuves/](docs/preuves/) | Captures de preuve : MCD avant/après « Mes réservations », SQL avancé, échanges avec la cliente sur l'évolution EV-TEV-01 (`ev-tev-01/`), reproduction de l'incident INC-TEV-01 (`inc-tev-01/`) |
 | [starter-kit/docs/ARCHITECTURE.md](starter-kit/docs/ARCHITECTURE.md) | Architecture du code et trajet d'une requête |
@@ -73,8 +76,8 @@ Ressources du cadre de projet : [docs/](docs/) (guides de la semaine), [sujets/]
 | Mercredi 25 (après-midi) | 4 — API JSON (US-51 à US-55) : sessions, option E1, confirmation, incidents, contrat documenté | ✅ |
 | Mercredi 25 (soir) | 5 — SQL avancé : 2 vues, procédure `sp_bilan_salle`, trigger `trg_session_history` | ✅ preuves dans [docs/preuves/US-65.md](docs/preuves/US-65.md) |
 | Jeudi 26 (matin) | Livrables de conception : [MLD](docs/MLD.md) et [cas d'utilisation](docs/cas-utilisation.md) ; README du starter-kit : « Déploiement » et « Limites connues » | ✅ |
-| Jeudi 26 (matin) | 6 — Incident imposé INC-TEV-01 (US-72) « option peut-être confirmée après 15 min » : défaut E1 non reproduit, page de refus et bouton « Libérer » corrigés, écriture durcie, `composer test` vert (15 suites) | ✅ rapport dans [docs/incidents/INC-TEV-01.md](docs/incidents/INC-TEV-01.md) · commit et PR à faire |
-| Jeudi 26 (après-midi) | 8 — Première extension (E2, équipement critique hors service) | à faire |
-| Vendredi 27 | 7 — Livraison et démonstration | à faire |
+| Jeudi 26 (matin) | 6 — Incident imposé INC-TEV-01 (US-72) « option peut-être confirmée après 15 min » : défaut E1 non reproduit, page de refus et bouton « Libérer » corrigés, écriture durcie, `composer test` vert (15 suites) | ✅ rapport dans [docs/incidents/INC-TEV-01.md](docs/incidents/INC-TEV-01.md) · commité et poussé (`fix/inc-tev-01`), PR à ouvrir |
+| Jeudi 26 (après-midi) | 8 — Première extension E2 « équipement critique hors service » (US-90 à 92) : salle fermée à la réservation, groupes confirmés à recontacter, réouverture à la résolution ; migration `005`, `tests/extension-e2.php`, `composer test` vert (16 suites) | ✅ vérifiée sur MySQL · commit à faire |
+| Vendredi 11/12 | 7 — Gel et recette ([docs/RECETTE.md](docs/RECETTE.md), 26 essais sur MySQL), revue de sécurité ([docs/SECURITE.md](docs/SECURITE.md) : faille de « Mes réservations » corrigée, en-têtes HTTP), sauvegarde et restauration testées, README final, [script de démonstration](docs/DEMONSTRATION.md) | ✅ · tag `v1.0` après la fusion des PR |
 
 Détail ticket par ticket : [BACKLOG.md](BACKLOG.md).

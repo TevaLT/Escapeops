@@ -4,7 +4,7 @@ Outil de réservation et d'exploitation pour **Les Archives Obscures**, un escap
 Stack : PHP 8.2+, Slim 4, Medoo/PDO, MySQL 8.4.
 
 **Règles contractuelles :** E1 (option de 15 min) · E5 (un game master ne peut pas se dédoubler) · E10 (checklist avant ouverture)
-**Extensions :** E2, E6, E9 · voir [BACKLOG.md](../BACKLOG.md) et [CAHIER_DES_CHARGES.md](../CAHIER_DES_CHARGES.md)
+**Extensions :** E2 (faite) · E6, E9 (non réalisées) · voir [BACKLOG.md](../BACKLOG.md) et [CAHIER_DES_CHARGES.md](../CAHIER_DES_CHARGES.md)
 
 ```text
 HTTP → Slim (routes) → Controller → Service (règles métier) → Repository → Medoo/PDO → MySQL
@@ -67,6 +67,7 @@ Les scripts sont versionnés et appliqués **dans l'ordre** par `composer db:res
 | `database/migrations/002_vues.sql` | Vues `v_planning_detaille` (planning, tableau de bord, espace game master, `GET /api/sessions`) et `v_dashboard_exploitation` (état des salles du tableau de bord) |
 | `database/migrations/003_procedures.sql` | Procédure `sp_bilan_salle(id_salle)` : parties terminées / annulées / interrompues et parties depuis le dernier contrôle, appelée par `RoomRepository::bilan()` et affichée sur `/gestion/salles/{id}` |
 | `database/migrations/004_triggers.sql` | Trigger `trg_session_history` : chaque changement de statut d'une session est tracé dans `historique_session` |
+| `database/migrations/005_e2_equipement_critique.sql` | Extension E2 : les deux vues de 002 reçoivent la colonne `salle_fermee` (incident ouvert et bloquant sur un équipement critique), et `v_dashboard_exploitation` reçoit `a_recontacter` (réservations confirmées à prévenir) |
 | `database/seed.sql` | Données fictives, avec des dates relatives au jour courant |
 
 Les scripts n'utilisent pas `DELIMITER` : chaque fichier est envoyé en une seule fois au serveur via PDO.
@@ -117,7 +118,7 @@ Connexion : http://127.0.0.1:8080/connexion. Un game master accède à `/espace`
 
 | Route | Description |
 |---|---|
-| `GET /gestion` | Tableau de bord (US-28) : état des salles, prochaines sessions, incidents ouverts |
+| `GET /gestion` | Tableau de bord (US-28) : état des salles (avec « Réservations fermées » si un équipement critique est hors service), groupes à recontacter (E2), prochaines sessions, incidents ouverts |
 | `GET /gestion/sessions?salle=&date=&etat=` | Planning filtrable (US-22, US-29), « aucun résultat » si rien ne correspond |
 | `GET /gestion/sessions/nouvelle` · `POST /gestion/sessions` | Créer une session : salle + début (la fin est calculée), game master facultatif ; 422 si le game master anime déjà une session qui chevauche (E5) |
 | `GET /gestion/sessions/{id}/modifier` · `POST /gestion/sessions/{id}` | Modifier une session encore « prévue » (salle, début, game master) |
@@ -127,7 +128,8 @@ Connexion : http://127.0.0.1:8080/connexion. Un game master accède à `/espace`
 | `GET /gestion/equipements` · `POST` | Catalogue des équipements, avec l'indicateur « critique » |
 | `GET /gestion/game-masters` · `/{id}` | Fiches game master et leurs sessions (US-24) |
 | `GET /gestion/game-masters/nouveau` · `POST /gestion/game-masters` | Ajouter un game master : prénom, nom, e-mail (identifiant), mot de passe initial (10 caractères minimum, lettre et chiffre, confirmé). Le rôle est toujours `GAME_MASTER` : un champ `role` forgé est ignoré. 422 si e-mail déjà utilisé ou champ invalide, 403 pour un game master |
-| `POST /gestion/incidents/{id}/resoudre` | Résoudre un incident (US-26) |
+| `POST /gestion/incidents/{id}/resoudre` | Résoudre un incident (US-26). Si c'était le dernier incident bloquant de l'équipement, il redevient disponible et la salle rouvre à la réservation (E2, US-92) |
+| `POST /gestion/reservations/{id}/recontactee` | Le groupe d'une réservation « à recontacter » a été joint : elle sort de la liste du tableau de bord et reste confirmée (E2, US-91) ; 404 si elle n'était pas à recontacter |
 
 **API JSON** : `GET /api/health`, `GET /api/rooms`, `GET /api/rooms/{id}`, `GET /api/sessions?roomId=&date=`, `POST /api/reservations` (option E1), `GET /api/reservations/{jeton}`, `POST /api/reservations/{jeton}/confirmation`, `POST /api/incidents` (personnel connecté). Mêmes services que le site ; contrat, exemples et erreurs : [docs/API.md](docs/API.md).
 
@@ -153,6 +155,7 @@ Après `composer db:reset` (les dates du jeu de données sont relatives au jour 
 | **E5** game master unique | Responsable : nouvelle session demain 15 h 15 en salle 1 avec David (jointive avec sa session de 14 h – 15 h 15) → acceptée | Fiche de la session 6 (salle 3, 18 h 30) : affecter Camille, qui anime la session 2 à 18 h → « Camille Leroy anime déjà … ». Fiche de la session 7 (prête) : retirer David → elle repasse à « Prévue », bandeau « Personnel manquant » ; un POST forgé `etat=EN_COURS` → « aucun game master affecté » (422) |
 | **EV-TEV-01** checklist + game master | Réaffecter David à la session 7, qui revalide la checklist 3/3 → « Prête » | Session 7 sans game master, checklist 3/3 déjà enregistrée : POST forgé `etat=PRETE` → « Une checklist ne remplace pas un animateur » (422). Détail et scénario avant/après : [docs/evolutions/EV-TEV-01.md](docs/evolutions/EV-TEV-01.md) |
 | **E10** checklist | Camille, fiche de la session 2 : cocher les 3 points → « Prête » | Avec 2 cases sur 3 : « Salle non prête : checklist 2/3 … », la session reste « Prévue ». Un POST forgé `etat=PRETE` est aussi refusé (422) |
+| **E2** équipement critique HS (extension) | `/espace/incidents/nouveau` : salle 1, « Mécanisme de la porte secrète » (critique), bloquant → `/salles/1` « Indisponible (équipement en panne) » sur tous les créneaux ; `/gestion` : « Réservations fermées » et les groupes confirmés à venir de la salle dans « À recontacter ». Résoudre l'incident → la salle redevient réservable | Même déclaration sur le « Coffre à code » (non critique) : la salle reste réservable, rien à recontacter |
 
 Pour E1, le délai est contrôlé à chaque requête (pas de tâche planifiée) : en démonstration, on peut attendre l'expiration de l'option du seed, ou avancer l'heure avec `FixedClock` dans les tests.
 
@@ -162,6 +165,9 @@ Pour E1, le délai est contrôlé à chaque requête (pas de tâche planifiée) 
 - `session_regenerate_id(true)` à chaque connexion (contre la fixation de session) ; cookie `escapeops_session` HttpOnly, SameSite=Lax, Secure sous HTTPS, `use_strict_mode`.
 - CSRF : tout `POST`/`PUT`/`PATCH`/`DELETE` HTML exige le champ `_csrf` (ou l'en-tête `X-CSRF-Token`), sinon 403. Dans une vue : `<?= $csrf->field() ?>`. L'API `/api` en est exclue car elle n'accepte que du `application/json` (415 sinon).
 - Droits : une route se protège avec `->add(new RequireRole($auth, $renderer, ...Authorization::PLANNING_MANAGERS))`. **Les services revérifient** avant chaque écriture sensible : `Authorization::denyUnlessCanManagePlanning($user)` lève `AccessDeniedException` (→ 403).
+- En-têtes HTTP sur toutes les réponses (`SecurityHeadersMiddleware`) : CSP stricte, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`.
+- « Mes réservations » ne montre que les réservations dont le client a saisi le code de suivi (le contact n'est jamais vérifié : le connaître ne suffit pas).
+- Revue complète, défauts corrigés et risques acceptés : [`docs/SECURITE.md`](../docs/SECURITE.md) (US-81). Recette : [`docs/RECETTE.md`](../docs/RECETTE.md) (US-80).
 
 ## Tests
 
@@ -178,14 +184,15 @@ composer test
 - `tests/checklist.php` : **E10** (US-39 à US-42) : seul le game master affecté remplit la checklist ; 2/3 enregistrée mais « salle non prête » ; POST forgé `etat=PRETE` refusé (même par l'admin) ; 3/3 → `PRETE`, avec le GM, la date et les 3 valeurs ; historique du plus récent au plus ancien.
 - `tests/evolution-ev-tev-01.php` : **évolution EV-TEV-01** (issue #8) : checklist 3/3 sans game master → `PRETE` refusé ; game master affecté sans conflit → accepté, en conflit → refusé ; session prête qui perd son unique game master → `PREVUE`, réservations intactes, puis nouveau GM qui revalide ; remplacement d'un GM → reste `PRETE` ; session `EN_COURS` jamais modifiée.
 - `tests/game-master-accounts.php` : ajout d'un game master : refus pour un game master ou un anonyme, champs obligatoires, e-mail invalide ou déjà pris (même en majuscules), mot de passe trop court ou sans chiffre, confirmation différente ; rôle forcé à `GAME_MASTER`, e-mail en minuscules, mot de passe haché ; le nouveau compte se connecte.
-- `tests/client-access.php` : « Mes réservations » : code de suivi (format, alphabet sans caractères ambigus), contact normalisé (casse de l'e-mail, espaces et points du téléphone) ; refus si le contact ou le code est faux, avec le même message ; le client ne voit que ses réservations ; accès séparé du personnel ; « Quitter » ; blocage après 5 échecs pendant 15 min ; historique des parties (à venir / passées, résultat de chaque partie, compteur de parties jouées).
+- `tests/client-access.php` : « Mes réservations » : code de suivi (format, alphabet sans caractères ambigus), contact normalisé (casse de l'e-mail, espaces et points du téléphone) ; refus si le contact ou le code est faux, avec le même message ; le client ne voit que les réservations dont il a saisi le code (un intrus qui pose une option avec le contact d'un autre ne voit que la sienne, US-81) ; accès séparé du personnel ; « Quitter » ; blocage après 5 échecs pendant 15 min ; historique des parties (à venir / passées, résultat de chaque partie, compteur de parties jouées).
 - `tests/rooms-equipment.php` : salles (US-21 : champs, capacités, nom unique, suppression refusée si la salle est utilisée) et équipements (US-25 : même équipement dans deux salles, critique, doublon refusé, retrait).
 - `tests/incidents-dashboard.php` : incidents (US-26 : déclarant pris dans la session, équipement et session cohérents avec la salle, résolution réservée), fiches game master (US-24), tableau de bord (US-28 : salle bloquée, en partie, disponible).
 - `tests/api.php` : **API JSON** (US-51 à US-54) à travers la vraie application Slim et `routes/api.php` : filtres de `GET /api/sessions` (422 si mal formés, 404 salle inconnue), informations publiques seulement ; option E1 par `POST /api/reservations` (201 + `Location`, 409 pour le groupe B, 422 par champ, 404, 415, 400) ; confirmation dans le délai, puis hors délai (409 `OPTION_EXPIRED`) et créneau libéré ; `POST /api/incidents` 401 sans connexion, 201 pour le personnel, 422 ; 404 JSON sur une adresse inconnue.
 - `tests/sql-advanced.php` : **SQL avancé** (US-60 à US-63) : une ligne d'historique par changement de statut et aucune sinon, bilan de salle avant et après un contrôle, droits du bilan, planning identique à travers la vue, chiffres de la vue du tableau de bord.
 - `tests/incident-inc-tev-01.php` : **incident INC-TEV-01** (US-72) à travers la vraie application : confirmation d'une option expirée refusée par le site, l'API et un POST forgé, base inchangée ; bornes (1 s avant, pile, 1 s après) ; page de refus explicite (« Réservation non enregistrée : option expirée ») avec la disponibilité réelle du créneau ; pas de bouton « Libérer » ni d'annulation d'une option expirée ; écriture conditionnelle (`changeStatusIf`) quand la ligne change entre la lecture et l'écriture.
+- `tests/extension-e2.php` : **extension E2** (US-90 à US-92) : incident bloquant sur un équipement non critique, non bloquant sur un critique, ou sans équipement → salle toujours réservable ; incident bloquant sur un équipement critique → `SALLE_FERMEE` partout (formulaire, fiche publique, `GET /api/sessions`), option et confirmation refusées, autre salle intacte ; réservations confirmées à venir « à recontacter », sans suppression (ni les sessions passées, ni l'autre salle) ; liste et compteur du tableau de bord ; deux incidents sur le même équipement : la salle ne rouvre qu'au second résolu ; « Recontacté » réservé au responsable.
 
-Les tests métier utilisent `tests/support/bootstrap.php` : une base SQLite en mémoire au schéma équivalent à `001_schema.sql` (avec les deux vues et une version SQLite du trigger ; la procédure, absente de SQLite, est remplacée par la même requête dans `RoomRepository`), recréée pour chaque fichier. Les vrais services et repositories tournent dessus, sans MySQL.
+Les tests métier utilisent `tests/support/bootstrap.php` : une base SQLite en mémoire au schéma équivalent à `001_schema.sql` (avec les deux vues dans leur version de `005`, et une version SQLite du trigger ; la procédure, absente de SQLite, est remplacée par la même requête dans `RoomRepository`), recréée pour chaque fichier. Les vrais services et repositories tournent dessus, sans MySQL.
 
 La CI GitHub Actions (`.github/workflows/starter-kit-check.yml`) lance les tests, reconstruit la base et vérifie les routes.
 
@@ -242,21 +249,21 @@ docker exec escapeops-db mysql -uescapeops -pescapeops escapeops -e "SELECT COUN
 
 Avec `--databases`, le fichier recrée lui-même la base (`CREATE DATABASE IF NOT EXISTS` puis `USE escapeops`). Les droits du compte `escapeops`, définis au niveau de la base, ne sont pas supprimés par `DROP DATABASE`. Le conteneur doit avoir le réglage `log_bin_trust_function_creators`, comme pour `db:reset`. Après la restauration, relancer `composer serve`, puis vérifier la vitrine, le planning et la connexion d'un compte de test.
 
-> **État au 26/11 :** la commande de sauvegarde a produit un fichier qui contient bien le trigger, la procédure et les vues. Le **test complet de restauration** (base supprimée, restauration, application vérifiée) n'est **pas encore fait**. Il est prévu vendredi (US-82) et sera documenté dans `docs/journal.md`.
+> **Testé le 11/12 (US-82) :** sauvegarde, `DROP DATABASE`, restauration. Les comptes de lignes de 8 tables, les 2 vues, la procédure, le trigger et la colonne `salle_fermee` de la migration 005 sont identiques avant et après ; le trigger écrit toujours dans `historique_session`, `CALL sp_bilan_salle(1)` répond et les accents sont intacts (UTF-8). Détail : test T24 de [`docs/RECETTE.md`](../docs/RECETTE.md).
 
 ### Livraison
 
-La version livrée portera le tag Git `v1.0` (US-84, vendredi après-midi), créé sur la version démontrée, après la recette (US-80) et la revue de sécurité (US-81). **Ce tag n'existe pas encore.**
+La version livrée porte le tag Git annoté `v1.0` (US-84), posé sur `main` une fois fusionnées les branches `fix/inc-tev-01` et `feature/e2-equipement-critique`, après la recette (US-80, [`docs/RECETTE.md`](../docs/RECETTE.md)) et la revue de sécurité (US-81, [`docs/SECURITE.md`](../docs/SECURITE.md)) : `git tag -a v1.0 -m "EscapeOps v1.0"` puis `git push origin v1.0`. Démonstration : [`docs/DEMONSTRATION.md`](../docs/DEMONSTRATION.md).
 
 ## Limites connues
 
 - **Serveur de développement** : `composer serve` utilise le serveur intégré de PHP, qui traite une requête à la fois et n'est pas fait pour la production. Il n'y a ni Apache, ni Nginx, ni hébergement en ligne.
 - **Pas de HTTPS** : l'application tourne en `http://127.0.0.1:8080`. Le cookie de session n'est marqué `Secure` que sous HTTPS (`SessionMiddleware`), donc pas en local.
 - **Identifiants de développement** publiés (`.env.example`, comptes de test, `rootpass`) et `APP_DEBUG=true` par défaut. Ils sont à changer avant toute mise en ligne.
-- **Extensions non réalisées** : E2 (équipement critique hors service), E6 (partie interrompue) et E9 (contrôle à prévoir). Seuls leurs supports existent : le statut `INTERROMPUE` (sans transition, `SessionStatus`), le statut d'équipement `HORS_SERVICE` affiché, et dans `sp_bilan_salle` le compteur « parties depuis le dernier contrôle » (sans badge `CONTROLE_A_PREVOIR`).
+- **Extensions non réalisées** : E6 (partie interrompue) et E9 (contrôle à prévoir) ; E2 (équipement critique hors service) est faite. Seuls leurs supports existent : le statut `INTERROMPUE` (sans transition, `SessionStatus`), et dans `sp_bilan_salle` le compteur « parties depuis le dernier contrôle » (sans badge `CONTROLE_A_PREVOIR`).
 - **Pas de changement de mot de passe** : un game master ne peut pas changer son mot de passe, et il n'existe pas de « mot de passe oublié ». Le mot de passe initial est transmis de vive voix.
 - **Aucun e-mail envoyé** : le code de suivi et le lien de la réservation ne sont affichés qu'à l'écran, sur la page de suivi.
-- **Limite d'essais de « Mes réservations »** : les 5 échecs par 15 minutes sont comptés **par session PHP**, pas par adresse IP. Un attaquant qui change de cookie repart à zéro. Ce choix reste acceptable vu la taille du code (31^8 combinaisons) ; une limite par IP serait l'étape suivante.
+- **Limite d'essais de « Mes réservations »** : les 5 échecs par 15 minutes sont comptés **par session PHP**, pas par adresse IP. Un attaquant qui change de cookie repart à zéro. Ce choix reste acceptable vu la taille du code (31^8 combinaisons) et parce qu'un code trouvé ne montre qu'une réservation ; une limite en base par contact et par IP serait l'étape suivante. La connexion du personnel et la pose d'options n'ont pas de limite de débit (voir `docs/SECURITE.md`).
 - **Expiration des options (E1)** : elle est calculée à chaque requête, sans tâche planifiée, et **n'est jamais écrite en base** : une option expirée reste `EN_ATTENTE` pour toujours. Elle ne peut plus être ni confirmée ni libérée (409, incident INC-TEV-01), mais toute nouvelle requête ou tout nouvel écran qui filtre sur `statut = 'EN_ATTENTE'` doit aussi comparer `date_expiration` à l'heure courante (comme `ReservationOption` et la vue `v_planning_detaille`), sinon il afficherait une option en cours à tort.
 - **Pas de `Cache-Control` sur la vitrine** : `/` et `/salles/{id}` n'envoient pas `no-store`, contrairement à la page de suivi, à « Mes réservations » et à l'API. Un navigateur (un téléphone, par exemple) peut donc réafficher un planning périmé, avec un créneau vu libre ou en option à tort. Le serveur revérifie toujours à la réservation (409). Noté hors périmètre dans l'incident INC-TEV-01.
 - **Session PHP de 24 minutes** : au-delà de `session.gc_maxlifetime` (1 440 s), la session peut être effacée ; un formulaire resté ouvert reçoit alors le 403 générique « Le formulaire a expiré ou ne provient pas de ce site », moins clair qu'un refus métier.

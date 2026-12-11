@@ -42,7 +42,7 @@ $s1 = addSession($database, 1, '2026-11-26 18:00:00', '2026-11-26 19:00:00');
 $s2 = addSession($database, 2, '2026-11-27 18:00:00', '2026-11-27 19:00:00');
 $s3 = addSession($database, 1, '2026-11-28 18:00:00', '2026-11-28 19:00:00');
 $first = $booking->placeOption($s1, ['nom_groupe' => 'Les Curieux', 'contact' => 'Curieux@Example.test', 'nb_joueurs' => '4']);
-$booking->placeOption($s2, ['nom_groupe' => 'Les Curieux (revanche)', 'contact' => 'curieux@example.test', 'nb_joueurs' => '4']);
+$second = $booking->placeOption($s2, ['nom_groupe' => 'Les Curieux (revanche)', 'contact' => 'curieux@example.test', 'nb_joueurs' => '4']);
 $other = $booking->placeOption($s3, ['nom_groupe' => 'Autre groupe', 'contact' => '06 11 22 33 44', 'nb_joueurs' => '3']);
 check('Option : code de suivi enregistré', $first['code_suivi'], (string) $database->get('reservation', 'code_suivi', ['jeton' => $first['jeton']]));
 check('Option : code visible sur la page de suivi', $first['code_suivi'], $booking->byToken($first['jeton'])['code_suivi']);
@@ -63,7 +63,17 @@ check('Valeurs forgées (tableaux) refusées sans plantage', ['code'], errorFiel
 // --- Accès accordé --------------------------------------------------------------------
 $fresh = new ClientAccessService($reservations, new ClientAccess(new ArraySession()), $clock);
 check('Contact en majuscules et code avec tiret : accès accordé', 'OK', outcome(fn () => $fresh->login(['contact' => 'CURIEUX@example.test', 'code' => TrackingCode::format($first['code_suivi'])])));
+check('US-81 : un seul code saisi, une seule réservation montrée', ['Les Curieux'], $ids($fresh->myReservations()));
+check('Second code ajouté (même contact) : encore accordé', 'OK', outcome(fn () => $fresh->login(['contact' => 'curieux@example.test', 'code' => $second['code_suivi']])));
 check('Le client voit ses 2 réservations (même e-mail, casse différente), la plus lointaine d\'abord', ['Les Curieux (revanche)', 'Les Curieux'], $ids($fresh->myReservations()));
+
+// --- US-81 : poser une option avec le contact d'un autre ne donne pas accès à ses réservations ---
+$s4 = addSession($database, 2, '2026-11-29 18:00:00', '2026-11-29 19:00:00');
+$intruder = $booking->placeOption($s4, ['nom_groupe' => 'Intrus', 'contact' => 'curieux@example.test', 'nb_joueurs' => '3']);
+$spy = new ClientAccessService($reservations, new ClientAccess(new ArraySession()), $clock);
+check('L\'intrus se connecte avec le contact de la victime et son propre code', 'OK', outcome(fn () => $spy->login(['contact' => 'curieux@example.test', 'code' => $intruder['code_suivi']])));
+check('US-81 : il ne voit que sa propre réservation, ni les groupes ni les liens de la victime', ['Intrus'], $ids($spy->myReservations()));
+$database->delete('reservation', ['jeton' => $intruder['jeton']]);
 check('Il ne voit pas celles des autres clients', false, in_array('Autre groupe', $ids($fresh->myReservations()), true));
 check('État de l\'option calculé', 'EN_ATTENTE', $fresh->myReservations()['reservations'][0]['etat']);
 $clock->advance('+16 minutes');

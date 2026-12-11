@@ -110,13 +110,23 @@ final class ReservationRepository
         return is_array($row) ? $row : null;
     }
 
-    /** « Mes réservations » : toutes les réservations faites avec ce contact, la plus proche d'abord. */
-    public function forContact(string $contactKey): array
+    /**
+     * « Mes réservations » : réservations de ce contact dont le client a saisi le code de suivi,
+     * la plus lointaine d'abord. Seul le nombre de « ? » est construit, les valeurs restent liées.
+     *
+     * @param list<string> $codes
+     */
+    public function forContactAndCodes(string $contactKey, array $codes): array
     {
+        if ($codes === []) {
+            return [];
+        }
+        $marks = implode(', ', array_fill(0, count($codes), '?'));
         $statement = $this->database->pdo->prepare(
-            self::WITH_SESSION . ' WHERE ' . self::CONTACT_KEY . ' = :contact ORDER BY s.date_debut DESC, r.id_reservation DESC'
+            self::WITH_SESSION . ' WHERE ' . self::CONTACT_KEY . ' = ? AND r.code_suivi IN (' . $marks . ')'
+            . ' ORDER BY s.date_debut DESC, r.id_reservation DESC'
         );
-        $statement->execute(['contact' => $contactKey]);
+        $statement->execute([$contactKey, ...array_values($codes)]);
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -163,5 +173,52 @@ final class ReservationRepository
             'id_session' => $sessionId,
             'statut' => 'CONFIRMEE',
         ]);
+    }
+
+    /**
+     * E2 (US-91) : équipement critique hors service dans la salle. Les réservations confirmées des sessions
+     * à venir (PREVUE ou PRETE) passent « à recontacter » ; elles ne sont ni supprimées ni annulées.
+     * Renvoie le nombre de réservations nouvellement marquées.
+     */
+    public function flagUpcomingConfirmedInRoom(int $roomId, DateTimeImmutable $now): int
+    {
+        $statement = $this->database->pdo->prepare(
+            "UPDATE reservation SET a_recontacter = 1
+              WHERE statut = 'CONFIRMEE' AND a_recontacter = 0
+                AND id_session IN (SELECT s.id_session FROM session s
+                                    WHERE s.id_salle = :salle AND s.statut IN ('PREVUE', 'PRETE')
+                                      AND s.date_debut > :maintenant)"
+        );
+        $statement->execute(['salle' => $roomId, 'maintenant' => $now->format('Y-m-d H:i:s')]);
+
+        return $statement->rowCount();
+    }
+
+    /** US-91 : réservations confirmées à recontacter, les plus proches d'abord (tableau de bord). */
+    public function toRecontact(): array
+    {
+        $statement = $this->database->pdo->query(
+            "SELECT r.id_reservation, r.nom_groupe, r.contact, r.nb_joueurs,
+                    s.id_session, s.date_debut, s.statut AS statut_session, sa.nom AS salle
+               FROM reservation r
+               JOIN session s ON s.id_session = r.id_session
+               JOIN salle sa ON sa.id_salle = s.id_salle
+              WHERE r.statut = 'CONFIRMEE' AND r.a_recontacter = 1
+              ORDER BY s.date_debut, r.id_reservation"
+        );
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** Le responsable a joint le groupe : la réservation sort de la liste. false si elle n'y était pas. */
+    public function markContacted(int $id): bool
+    {
+        $statement = $this->database->pdo->prepare(
+            "UPDATE reservation SET a_recontacter = 0
+              WHERE id_reservation = :id AND statut = 'CONFIRMEE' AND a_recontacter = 1"
+        );
+        $statement->execute(['id' => $id]);
+
+        return $statement->rowCount() === 1;
     }
 }

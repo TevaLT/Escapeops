@@ -27,6 +27,14 @@ require __DIR__ . '/../partials/header.php';
         <?= $csrf->field() ?>
         <button class="link" type="submit">Quitter mon espace</button>
     </form>
+    <?php /* US-81 : seules les réservations dont le code a été saisi sont montrées ; on en ajoute une avec son code. */ ?>
+    <form class="inline" method="post" action="/mes-reservations/connexion">
+        <?= $csrf->field() ?>
+        <input type="hidden" name="contact" value="<?= e($contact) ?>">
+        <label for="code">Ajouter une autre réservation, code de suivi :</label>
+        <input id="code" name="code" required maxlength="12" autocomplete="off" placeholder="ABCD-2345">
+        <button class="button" type="submit">Ajouter</button>
+    </form>
 </section>
 
 <h2>À venir</h2>

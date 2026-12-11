@@ -128,7 +128,9 @@ final class RoomRepository
         $statement = $this->database->pdo->prepare(
             "SELECT s.id_session, s.date_debut, s.date_fin, s.statut,
                     SUM(r.statut = 'CONFIRMEE') AS nb_confirmees,
-                    MAX(CASE WHEN r.statut = 'EN_ATTENTE' THEN r.date_expiration END) AS option_expire_le
+                    MAX(CASE WHEN r.statut = 'EN_ATTENTE' THEN r.date_expiration END) AS option_expire_le, "
+            // E2 : identifiant entier inséré tel quel (pas de second paramètre nommé :salle).
+            . sprintf(IncidentRepository::ROOM_CLOSED_SQL, (string) $roomId) . " AS salle_fermee
                FROM session s
                LEFT JOIN reservation r ON r.id_session = s.id_session
               WHERE s.id_salle = :salle
