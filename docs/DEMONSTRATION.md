@@ -49,7 +49,8 @@ Section « Déploiement » du README : `.env` hors de Git, sauvegarde `mysqldump
 - Maquettes : `Maquette-EscapeOps.pdf`
 - Modélisation : `MCD_EscapeOps.png`, `docs/MLD.md`, `docs/cas-utilisation.md`
 - API : `starter-kit/docs/API.md`, `tests/api.php`
-- Tests : `composer test` (16 suites), `docs/RECETTE.md` (24 essais sur MySQL)
+- Tests : `composer test` (18 suites), `docs/RECETTE.md` (essais sur MySQL)
+- Extensions (bonus, v1.1) : E6 partie interrompue (`docs/preuves/e6/`), E9 contrôle après dix parties (`docs/preuves/e9/`)
 - Git/issue : PR #1, #4, #5 ; issues #8 (EV-TEV-01) et #13 (INC-TEV-01)
 - Maintenance : `docs/incidents/INC-TEV-01.md`, `docs/preuves/US-65.md`, `docs/SECURITE.md`
 - URL / release : tag `v1.0`

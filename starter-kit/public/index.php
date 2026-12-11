@@ -93,7 +93,7 @@ $sessionService = new SessionService(
 );
 $equipmentService = new EquipmentService($equipmentRepository, $roomRepository, $clock);
 $incidentService = new IncidentService($incidentRepository, $roomRepository, $equipmentRepository, $sessionRepository, $reservationRepository, $clock);
-$dashboardService = new DashboardService(new DashboardRepository($database), $incidentRepository, $sessionService, $reservationRepository, $clock);
+$dashboardService = new DashboardService(new DashboardRepository($database), $incidentRepository, $sessionService, $reservationRepository, $roomRepository, $clock);
 
 // Un seul ReservationService pour le site et l'API (US-54) : la règle E1 n'existe qu'à un endroit.
 $reservationService = new ReservationService($sessionRepository, $reservationRepository, $clock);

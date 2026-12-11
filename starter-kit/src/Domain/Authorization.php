@@ -64,6 +64,10 @@ final class Authorization
      */
     public static function canChangeSessionStatus(?CurrentUser $user, array $session, string $target): bool
     {
+        if (($session['statut'] ?? null) === SessionStatus::INTERROMPUE) {
+            return self::canManagePlanning($user);
+        }
+
         if (self::canManagePlanning($user)) {
             return true;
         }
@@ -132,9 +136,11 @@ final class Authorization
     public static function denyUnlessCanChangeSessionStatus(?CurrentUser $user, array $session, string $target): void
     {
         if (!self::canChangeSessionStatus($user, $session, $target)) {
-            throw new AccessDeniedException($target === SessionStatus::ANNULEE
+            throw new AccessDeniedException(($session['statut'] ?? null) === SessionStatus::INTERROMPUE
+                ? 'Seul un responsable ou un administrateur peut reprendre ou annuler une partie interrompue.'
+                : ($target === SessionStatus::ANNULEE
                 ? 'Seuls un responsable ou un administrateur peuvent annuler une session.'
-                : 'Seul le game master affecté à cette session (ou un responsable) peut changer son état.');
+                : 'Seul le game master affecté à cette session (ou un responsable) peut changer son état.'));
         }
     }
 }

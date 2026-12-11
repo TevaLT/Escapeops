@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Domain\MaintenanceCheck;
 use App\Repository\DashboardRepository;
 use App\Repository\IncidentRepository;
 use App\Repository\ReservationRepository;
+use App\Repository\RoomRepository;
 use App\Support\Clock;
 
 /**
@@ -23,6 +25,7 @@ final class DashboardService
         private IncidentRepository $incidents,
         private SessionService $sessions,
         private ReservationRepository $reservations,
+        private RoomRepository $rooms,
         private Clock $clock
     ) {
     }
@@ -31,7 +34,11 @@ final class DashboardService
     {
         $rooms = [];
         foreach ($this->dashboard->roomStatus($this->clock->now()) as $room) {
-            $rooms[] = $room + ['etat' => self::roomState($room)];
+            $bilan = $this->rooms->bilan((int) $room['id_salle']);
+            $rooms[] = $room + [
+                'etat' => self::roomState($room),
+                'controle_a_prevoir' => MaintenanceCheck::isDue($bilan['terminees_depuis_controle']),
+            ];
         }
 
         return [

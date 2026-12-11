@@ -21,19 +21,20 @@
 | Mercredi soir | Épic 5 — SQL avancé (US-60 à US-65) | ✅ preuves dans `docs/preuves/US-65.md` |
 | Jeudi matin | PR #5 fusionnée, issue #8 (EV-TEV-01) fermée | ✅ |
 | Jeudi matin | Livrables : `docs/MLD.md`, `docs/cas-utilisation.md`, sections « Déploiement » et « Limites connues » du README | ✅ commit 13bb2d1 |
-| Jeudi matin | Incident imposé INC-TEV-01 (US-72, issue #13) : défaut E1 non reproduit, affichage corrigé, écriture durcie | ✅ commit b1d7d5e, poussé · rapport `docs/incidents/INC-TEV-01.md` · 🟡 PR à ouvrir |
-| Jeudi après-midi | Extension E2 « équipement critique hors service » (US-90 à 92), branche `feature/e2-equipement-critique` | ✅ vérifiée sur MySQL · 🟡 commit prêt (avec l'épic 7) |
-| Vendredi 11/12 | Épic 7 : gel, recette (US-80), revue sécurité (US-81), sauvegarde et restauration (US-82), README final (US-83), script de démo (US-85) | ✅ · 🟡 commit, tag `v1.0` et démo |
-| | `composer test` | 16 suites vertes (dont `incident-inc-tev-01.php`, 92 vérifications, `extension-e2.php`, 46 vérifications, et `client-access.php`, 38 vérifications) |
+| Jeudi matin | Incident imposé INC-TEV-01 (US-72, issue #13) : défaut E1 non reproduit, affichage corrigé, écriture durcie | ✅ commit b1d7d5e, dans `main` · rapport `docs/incidents/INC-TEV-01.md` · réponse publiée sur #13 le 11/12 |
+| Jeudi après-midi | Extension E2 « équipement critique hors service » (US-90 à 92), branche `feature/e2-equipement-critique` | ✅ vérifiée sur MySQL · commit 159effb, fusionnée (PR #6) |
+| Vendredi 11/12 | Épic 7 : gel, recette (US-80), revue sécurité (US-81), sauvegarde et restauration (US-82), README final (US-83), tag `v1.0` (US-84), script de démo (US-85) | ✅ · 🟡 répétition de la démo |
+| Vendredi 11/12 (v1.1) | Extensions E6 (US-93 à 95) et E9 (US-96 à 98), recette MySQL et captures | ✅ · 🟡 commit et tag `v1.1` |
+| | `composer test` | 18 suites vertes (dont `incident-inc-tev-01.php`, 92 vérifications, `extension-e2.php`, 46, `extension-e6.php`, 23, `extension-e9.php`, 19, et `client-access.php`, 38) |
 
 ☀️ **Vendredi 11/12 :** recette HTTP complète sur MySQL (26 essais, tous ✅, `docs/RECETTE.md`), restauration de la base testée, revue de sécurité (`docs/SECURITE.md`) : une faille corrigée sur « Mes réservations » (un intrus qui posait une option avec le contact d'un autre voyait ses réservations et leurs liens) et en-têtes HTTP ajoutés. Script de démonstration minuté : `docs/DEMONSTRATION.md`.
 
+✅ **Livré :** PR #6 fusionnée dans `main`, tag `v1.0` poussé, réponse publiée sur #13 (capture : `docs/preuves/inc-tev-01/reponse-testeuse-issue-13.pdf`).
+
 ⚠️ **Prochaines étapes (manuelles, sur GitHub) :**
-1. Commit et push de `feature/e2-equipement-critique` (E2 + épic 7)
-2. Ouvrir la PR `fix/inc-tev-01` → `main`, la fusionner, puis la PR `feature/e2-equipement-critique` → `main`
-3. Créer l'issue de suivi (texte : `docs/incidents/INC-TEV-01-issue-suivi.md`) et répondre sur #13 (`docs/incidents/INC-TEV-01-reponse-testeur.md`)
-4. Captures E2 dans `docs/preuves/e2/` (facultatif : la recette T13 à T18 décrit déjà le scénario)
-5. Tag `v1.0` sur `main`, puis répéter la démo (5 à 7 min)
+1. Créer l'issue de suivi dans `TevaLT/Escapeops` (texte : `docs/incidents/INC-TEV-01-issue-suivi.md`) et reporter son numéro dans le rapport
+2. Cocher la liste du ticket #13 et le fermer
+3. Répéter la démo (5 à 7 min) avec `docs/DEMONSTRATION.md`
 
 ---
 
@@ -93,8 +94,8 @@
 | # | Tâche | Ticket |
 |---|---|---|
 | 1 | ✅ README final : installation, comptes de test, ordre des migrations, contrat API | US-83 |
-| 2 | Captures de preuve (`docs/10-preuves-bts.md`) | — |
-| 3 | 🟡 Tag `v1.0` : sur `main` après la fusion des deux PR (commandes dans le README) | US-84 |
+| 2 | ✅ Captures de preuve : E2 dans [`docs/preuves/e2/`](docs/preuves/e2/README.md) (12 captures), EV-TEV-01, INC-TEV-01 et US-65 dans `docs/preuves/` | — |
+| 3 | ✅ Tag `v1.0` sur `main` (a5a073a, fusion de la PR #6), poussé | US-84 |
 | 4 | Démo de 5 à 7 min : option E1 qui bloque le groupe B → GM affecté et conflit E5 → checklist 2/3 puis 3/3 (E10) → démarrage. Bonus : « Mes réservations » et l'API · 🟡 script minuté prêt : [`docs/DEMONSTRATION.md`](docs/DEMONSTRATION.md) | US-85 |
 
 **✅ Jalon atteint si :** quelqu'un d'autre peut lancer, comprendre et vérifier le projet avec le seul README.
@@ -103,7 +104,7 @@
 
 ## Après la v1 (si du temps reste)
 
-1. Extensions encore non faites : E6 (partie interrompue, US-93 à 95, qui s'appuie sur le trigger US-60)
+1. ✅ Extensions E6 (partie interrompue, US-93 à 95) et E9 (maintenance après dix parties, US-96 à 98) : faites le 11/12, version `v1.1`
 2. Pistes déjà notées dans le journal : changement de mot de passe par le game master, limitation des essais de « Mes réservations » par adresse IP
 3. Bonus du backlog : planning en calendrier, écran « régie », QR code de check-in, taux d'occupation
 

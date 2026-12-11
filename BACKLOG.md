@@ -150,7 +150,7 @@
 | ✅ US-81 | M | Vérification sécurité | Requêtes préparées, échappement à l'affichage (XSS), CSRF, droits, pas de secret dans Git · fait le 11/12 : [`docs/SECURITE.md`](docs/SECURITE.md) ; corrigé : « Mes réservations » ne montre plus que les réservations dont le code a été saisi (un intrus voyait celles d'un autre contact), en-têtes HTTP (CSP…) ; risques acceptés documentés |
 | ✅ US-82 | M | Sauvegarde et restauration de la BDD | `mysqldump` puis restauration testée · fait le 11/12 : base supprimée puis restaurée, contenu, vues, procédure, trigger et accents identiques (recette T24) |
 | ✅ US-83 | M | README final | Installation, comptes de test, ordre des migrations · jeudi 26 : sections « Déploiement » et « Limites connues » de `starter-kit/README.md` rédigées · 11/12 : sécurité, sauvegarde testée et livraison à jour |
-| 🟡 US-84 | M | Release Git (tag `v1.0`) | Commandes prêtes (README, « Livraison ») : tag annoté sur `main` après la fusion des deux PR |
+| ✅ US-84 | M | Release Git (tag `v1.0`) | Fait le 11/12 : tag annoté `v1.0` sur `main` (a5a073a, fusion de la PR #6 qui contient `fix/inc-tev-01`), poussé sur GitHub |
 | 🟡 US-85 | M | Démonstration de 5 à 7 minutes | Scénario : option E1 qui bloque le groupe B → GM affecté et conflit E5 → checklist 2/3 puis 3/3 (E10) → démarrage · script minuté : [`docs/DEMONSTRATION.md`](docs/DEMONSTRATION.md) (données vérifiées en recette) |
 
 ---
@@ -169,17 +169,17 @@
 
 | ID | Ticket | Critères d'acceptation |
 |---|---|---|
-| US-93 | Un incident critique pendant `EN_COURS` passe la session à `INTERROMPUE` | |
-| US-94 | Reprise par une action explicite du responsable uniquement | Un GM qui tente la reprise est refusé |
-| US-95 | Trace de l'interruption et de la reprise | Déjà couverte par le trigger US-60 |
+| ✅ US-93 | Un incident critique pendant `EN_COURS` passe la session à `INTERROMPUE` | Fait (v1.1) : tout incident de gravité critique (bloquant ou non) interrompt la partie en cours de sa salle, dans la même transaction ; un incident mineur ne change rien · `IncidentService::report`, `SessionRepository::inProgressForRoom` |
+| ✅ US-94 | Reprise par une action explicite du responsable uniquement | Un GM qui tente la reprise est refusé · fait : `INTERROMPUE → EN_COURS` (« Reprendre la partie ») ou `ANNULEE`, réservés au responsable et à l'admin (403 pour un GM) ; un état `INTERROMPUE` envoyé à la main est refusé (422) |
+| ✅ US-95 | Trace de l'interruption et de la reprise | Déjà couverte par le trigger US-60 · fait : « Historique des états » affiché sur la fiche de la session ; `tests/extension-e6.php` (23 vérifications), preuves `docs/preuves/e6/` |
 
 ### Extension 3 — E9 « Maintenance après dix parties » · **C**
 
 | ID | Ticket | Critères d'acceptation |
 |---|---|---|
-| US-96 | Badge `CONTROLE_A_PREVOIR` après 10 sessions terminées depuis le dernier contrôle | Calculé par `sp_bilan_salle` (US-61), les sessions annulées ne comptent pas |
-| US-97 | Enregistrer un contrôle (responsable) | Remet le compteur à zéro |
-| US-98 | Tests | 9/10 sans badge · 10/10 avec badge · contrôle qui remet à zéro |
+| ✅ US-96 | Badge `CONTROLE_A_PREVOIR` après 10 sessions terminées depuis le dernier contrôle | Calculé par `sp_bilan_salle` (US-61), les sessions annulées ne comptent pas · fait (v1.1) : `MaintenanceCheck` (seuil 10), badge sur la fiche salle de gestion et au tableau de bord |
+| ✅ US-97 | Enregistrer un contrôle (responsable) | Remet le compteur à zéro · fait : `POST /gestion/salles/{id}/controle`, commentaire facultatif (1000 caractères au plus), 403 pour un GM |
+| ✅ US-98 | Tests | 9/10 sans badge · 10/10 avec badge · contrôle qui remet à zéro · fait : `tests/extension-e9.php` (19 vérifications), preuves `docs/preuves/e9/` |
 
 ---
 

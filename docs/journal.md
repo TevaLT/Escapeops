@@ -498,3 +498,34 @@ Tests effectués :
   - recette HTTP T01 à T26 ; base remise à zéro ensuite (db:reset)
 Reste : commit, PR, tag v1.0, démonstration
 ```
+
+### 11/12, suite : livraison
+
+```text
+Réalisé :
+  - PR #6 fusionnée, tag v1.0 poussé (US-84 passé à « Fait » : BACKLOG, CSV, Notion, ROADMAP, README)
+  - réponse courte publiée sur l'issue #13, capture dans docs/preuves/inc-tev-01/reponse-testeuse-issue-13.pdf
+  - 12 captures E2 dans docs/preuves/e2/ (Chrome sans fenêtre piloté par le protocole DevTools, base remise à zéro
+    avant et après), index docs/preuves/e2/README.md
+  - 135 liens relatifs de la documentation vérifiés : aucun cassé
+Reste (manuel, sur GitHub) : issue de suivi INC-TEV-01 dans TevaLT/Escapeops, fermeture de #13, répétition de la démo
+```
+
+### 11/12, suite : version v1.1 (extensions E6 et E9)
+
+```text
+Réalisé :
+  - E6 (US-93 à 95) : un incident critique interrompt la partie en cours de sa salle ; reprise ou annulation
+    réservées au responsable ; historique des états (trigger US-60) affiché sur la fiche de session
+  - E9 (US-96 à 98) : badge « Contrôle à prévoir » à 10 parties terminées depuis le dernier contrôle
+    (sp_bilan_salle), sur la fiche salle et au tableau de bord ; POST /gestion/salles/{id}/controle
+  - répartition : E6 codé par Codex, E9 par agy (en parallèle, fichiers séparés), relus et vérifiés ensuite
+  - recette MySQL T27 à T36, captures docs/preuves/e6 et docs/preuves/e9, CHANGELOG.md
+Décisions importantes :
+  - « incident critique » = gravité CRITIQUE, bloquant ou non : la sécurité des joueurs prime
+  - l'interruption n'est jamais un bouton : elle ne vient que d'un incident (état forgé refusé en 422)
+  - aucune migration : le statut INTERROMPUE, la table controle_salle et le compteur de sp_bilan_salle existaient
+Tests effectués :
+  - composer test : 18 suites vertes (extension-e6.php : 23 vérifications, extension-e9.php : 19)
+  - recette HTTP sur MySQL, base remise à zéro ensuite
+```

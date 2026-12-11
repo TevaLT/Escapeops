@@ -119,6 +119,19 @@ final class RoomRepository
         ];
     }
 
+    /** Enregistre un contrôle technique de salle (E9, US-97) et renvoie son identifiant. */
+    public function recordControl(int $roomId, int $responsibleId, string $at, ?string $comment): int
+    {
+        $this->database->insert('controle_salle', [
+            'id_salle' => $roomId,
+            'id_responsable' => $responsibleId,
+            'date_controle' => $at,
+            'commentaire' => $comment,
+        ]);
+
+        return (int) $this->database->id();
+    }
+
     /**
      * Sessions à venir d'une salle, avec ce qu'il faut pour décider de leur disponibilité :
      * nombre de réservations confirmées et fin de la dernière option EN_ATTENTE.

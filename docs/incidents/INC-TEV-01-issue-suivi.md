@@ -47,7 +47,7 @@ Correction
 - [x] Tests rouge → vert pour les trois points ci-dessus : `tests/incident-inc-tev-01.php` 33 échecs sur l’ancien code → 92 vérifications vertes ; `tests/reservations.php` 4 échecs → 50 vertes
 - [x] `composer test` vert (15 suites, 0 échec), non-régression E1, E5 et E10
 - [x] Rapport complété (sections 6 et 7) et réponse à la testeuse rédigée ; vérification sur MySQL 8.4 après correction conforme (6 scénarios, concurrence comprise) : `docs/preuves/inc-tev-01/apres-correction.md`
-- [ ] Commit identifiable référençant cette issue : *À COMPLÉTER : hash*
+- [x] Commit identifiable : `b1d7d5e` (branche `fix/inc-tev-01`, intégré dans `main` par la PR #6, tag `v1.0`)
 - [ ] Push de la branche `fix/inc-tev-01` (pull request)
 
 ### Hors périmètre (à suivre séparément si retenu)

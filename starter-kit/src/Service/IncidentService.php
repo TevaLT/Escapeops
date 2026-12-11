@@ -129,6 +129,13 @@ final class IncidentService
                 'date_declaration' => $now->format('Y-m-d H:i:s'),
             ]);
 
+            if ($gravity === 'CRITIQUE') {
+                // E6 (US-93) : la partie en cours dans la salle s'arrête ; le trigger US-60 trace le changement.
+                foreach ($this->sessions->inProgressForRoom($roomId) as $runningId) {
+                    $this->sessions->updateStatus($runningId, 'INTERROMPUE');
+                }
+            }
+
             if ($blocking && $equipmentId !== null) {
                 $this->equipment->setStatus($equipmentId, 'HORS_SERVICE');
                 // US-91 : seulement pour un équipement critique (US-90 : non critique, pas de blocage).

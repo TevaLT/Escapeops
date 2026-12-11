@@ -7,6 +7,7 @@ namespace App\Service;
 use App\Domain\Authorization;
 use App\Domain\CurrentUser;
 use App\Domain\Field;
+use App\Domain\MaintenanceCheck;
 use App\Domain\NotFoundException;
 use App\Domain\SlotAvailability;
 use App\Domain\ValidationException;
@@ -23,6 +24,7 @@ final class RoomService
     public const MAX_DESCRIPTION = 2000;
     public const MAX_DURATION = 600;
     public const MAX_PLAYERS = 50;
+    public const MAX_COMMENT = 1000;
 
     public function __construct(
         private RoomRepository $repository,
@@ -79,7 +81,7 @@ final class RoomService
      * Bilan d'exploitation de la salle (US-61, procédure sp_bilan_salle), réservé à la gestion.
      * Base du badge CONTROLE_A_PREVOIR (E9, US-96).
      *
-     * @return array{nb_terminees: int, nb_annulees: int, nb_interrompues: int, dernier_controle: ?string, terminees_depuis_controle: int}
+     * @return array{nb_terminees: int, nb_annulees: int, nb_interrompues: int, dernier_controle: ?string, terminees_depuis_controle: int, controle_a_prevoir: bool, avant_controle: int}
      * @throws \App\Domain\AccessDeniedException|NotFoundException
      */
     public function bilan(?CurrentUser $user, int $id): array
@@ -87,7 +89,35 @@ final class RoomService
         Authorization::denyUnlessCanManageRooms($user);
         $this->requireRoom($id);
 
-        return $this->repository->bilan($id);
+        $bilan = $this->repository->bilan($id);
+
+        return $bilan + [
+            'controle_a_prevoir' => MaintenanceCheck::isDue($bilan['terminees_depuis_controle']),
+            'avant_controle' => MaintenanceCheck::remaining($bilan['terminees_depuis_controle']),
+        ];
+    }
+
+    /**
+     * Enregistre un contrôle technique de la salle (E9, US-97) : le compteur repart à zéro.
+     *
+     * @throws \App\Domain\AccessDeniedException|NotFoundException|ValidationException
+     */
+    public function recordControl(?CurrentUser $user, int $roomId, array $input): void
+    {
+        Authorization::denyUnlessCanManageRooms($user);
+        $this->requireRoom($roomId);
+
+        $comment = Field::text($input['commentaire'] ?? null);
+        if (mb_strlen($comment) > self::MAX_COMMENT) {
+            throw new ValidationException(['commentaire' => 'Le commentaire fait ' . self::MAX_COMMENT . ' caractères au plus.']);
+        }
+
+        $this->repository->recordControl(
+            $roomId,
+            $user->id,
+            $this->clock->now()->format('Y-m-d H:i:s'),
+            $comment === '' ? null : $comment
+        );
     }
 
     /** @throws \App\Domain\AccessDeniedException|ValidationException */

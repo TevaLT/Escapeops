@@ -40,7 +40,7 @@ $sessionService = sessionService($database, $clock);
 $incidents = new IncidentService($incidentRepository, $roomRepository, $equipmentRepository, $sessionRepository, $reservationRepository, $clock);
 $reservations = new ReservationService($sessionRepository, $reservationRepository, $clock);
 $rooms = new RoomService($roomRepository, $clock);
-$dashboard = new DashboardService(new DashboardRepository($database), $incidentRepository, $sessionService, $reservationRepository, $clock);
+$dashboard = new DashboardService(new DashboardRepository($database), $incidentRepository, $sessionService, $reservationRepository, $roomRepository, $clock);
 
 $group = static fn (string $name): array => ['nom_groupe' => $name, 'contact' => strtolower($name) . '@example.test', 'nb_joueurs' => '4'];
 $incident = static fn (array $overrides): array => $overrides + [

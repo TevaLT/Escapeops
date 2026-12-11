@@ -80,6 +80,7 @@ return static function (App $app, array $controllers, Auth $auth, ViewRenderer $
         $group->get('/salles/{id:[0-9]+}/modifier', [$c['roomAdmin'], 'edit']);
         $group->post('/salles/{id:[0-9]+}', [$c['roomAdmin'], 'update']);
         $group->post('/salles/{id:[0-9]+}/supprimer', [$c['roomAdmin'], 'delete']);
+        $group->post('/salles/{id:[0-9]+}/controle', [$c['roomAdmin'], 'recordControl']);
         $group->post('/salles/{id:[0-9]+}/equipements', [$c['roomAdmin'], 'assignEquipment']);
         $group->post('/salles/{id:[0-9]+}/equipements/{equipement:[0-9]+}/retirer', [$c['roomAdmin'], 'unassignEquipment']);
         $group->get('/equipements', [$c['equipment'], 'index']);

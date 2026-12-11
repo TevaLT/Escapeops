@@ -36,6 +36,21 @@ Méthode : requêtes HTTP réelles sur l'application (formulaires avec jeton CSR
 | T25 | Sécurité « Mes réservations » (US-81) | Famille Martin a une réservation (`martin@example.test`) | Un intrus pose une option avec `martin@example.test`, puis se connecte avec ce contact et son propre code | Il ne voit que sa propre réservation | Avant correctif : la réservation de la famille Martin et son lien secret étaient visibles. Après : « Intrus » visible, « Famille Martin » absente | ✅ (après correctif) |
 | T26 | En-têtes HTTP (US-81) | — | `curl -I /` et `curl -I /nexistepas` | CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy` | Présents sur la page 200 et sur la page 404 | ✅ |
 
+### Complément v1.1 : extensions E6 et E9 (11/12, MySQL 8.4, base neuve)
+
+| ID | Fonction / règle | Précondition | Action | Résultat attendu | Résultat obtenu | Statut |
+|---|---|---|---|---|---|---|
+| T27 | E6 démarrage | Session 3 : David affecté, checklist 3/3 | David démarre la partie | En cours | 303, statut `EN_COURS` | ✅ |
+| T28 | E6 incident mineur | T27 fait | Incident mineur dans la salle | Rien ne change | 303, statut `EN_COURS` | ✅ |
+| T29 | E6 interruption (US-93) | T27 fait | Incident critique, non bloquant, sans équipement | Partie interrompue | 303, statut `INTERROMPUE`, aucune autre session `EN_COURS` touchée | ✅ |
+| T30 | E6 droits (US-94) | Session interrompue | David tente la reprise | Refus | 403 | ✅ |
+| T31 | E6 état forgé | Session interrompue | Le responsable envoie `etat=INTERROMPUE` | Refus | 422 | ✅ |
+| T32 | E6 reprise (US-94, US-95) | Session interrompue | Le responsable clique « Reprendre la partie » | En cours, trace complète | 303 ; historique : Prévue → Prête → En cours → Interrompue → En cours | ✅ |
+| T33 | E9 sous le seuil (US-96) | Salle 2 sans contrôle | 9 parties terminées + 3 annulées | Pas de badge | « Encore 1 partie(s) avant le prochain contrôle » | ✅ |
+| T34 | E9 seuil atteint (US-96) | T33 fait | 10e partie terminée | Badge sur la fiche et au tableau de bord | « Contrôle à prévoir · 10 parties terminées depuis le dernier contrôle (seuil : 10) », badge sur la carte de la salle | ✅ |
+| T35 | E9 droits (US-97) | T34 fait | David enregistre un contrôle | Refus | 403 | ✅ |
+| T36 | E9 contrôle (US-97) | T34 fait | Le responsable enregistre un contrôle avec commentaire | Compteur à zéro | 303 ; ligne `controle_salle` (responsable, date, commentaire) ; « Encore 10 partie(s) » ; plus aucun badge au tableau de bord | ✅ |
+
 ## Tests des règles contractuelles
 
 ### Règle E1 — option exclusive de 15 minutes
