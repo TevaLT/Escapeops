@@ -32,7 +32,7 @@
 ✅ **Livré :** PR #6 fusionnée dans `main`, tag `v1.0` poussé, réponse publiée sur #13 (capture : `docs/preuves/inc-tev-01/reponse-testeuse-issue-13.pdf`).
 
 ⚠️ **Prochaines étapes (manuelles, sur GitHub) :**
-1. Créer l'issue de suivi dans `TevaLT/Escapeops` (texte : `docs/incidents/INC-TEV-01-issue-suivi.md`) et reporter son numéro dans le rapport
+1. ✅ Issue de suivi créée le 11/12 : [TevaLT/Escapeops#8](https://github.com/TevaLT/Escapeops/issues/8), numéro reporté dans le rapport
 2. Cocher la liste du ticket #13 et le fermer
 3. Répéter la démo (5 à 7 min) avec `docs/DEMONSTRATION.md`
 

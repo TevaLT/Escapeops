@@ -48,7 +48,8 @@ Correction
 - [x] `composer test` vert (15 suites, 0 échec), non-régression E1, E5 et E10
 - [x] Rapport complété (sections 6 et 7) et réponse à la testeuse rédigée ; vérification sur MySQL 8.4 après correction conforme (6 scénarios, concurrence comprise) : `docs/preuves/inc-tev-01/apres-correction.md`
 - [x] Commit identifiable : `b1d7d5e` (branche `fix/inc-tev-01`, intégré dans `main` par la PR #6, tag `v1.0`)
-- [ ] Push de la branche `fix/inc-tev-01` (pull request)
+- [x] Push de la branche `fix/inc-tev-01`, fusionnée dans `main` (PR #6), livrée dans les versions `v1.0` et `v1.1`
+- [x] Réponse publiée sur AstrowareConception/BTS2-projets-web#13 le 11/12/2026 (capture : `docs/preuves/inc-tev-01/reponse-testeuse-issue-13.pdf`)
 
 ### Hors périmètre (à suivre séparément si retenu)
 
