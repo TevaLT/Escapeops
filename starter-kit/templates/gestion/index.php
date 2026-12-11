@@ -18,6 +18,8 @@ require __DIR__ . '/../partials/header.php';
 
 <nav class="subnav">
     <a href="/gestion/sessions">Planning</a>
+    <a href="/gestion/sessions/calendrier">Calendrier</a>
+    <a href="/gestion/occupation">Occupation</a>
     <a href="/gestion/salles">Salles</a>
     <a href="/gestion/equipements">Équipements</a>
     <a href="/gestion/game-masters">Game masters</a>

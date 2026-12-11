@@ -9,6 +9,7 @@ use App\Domain\CurrentUser;
 use App\Domain\Field;
 use App\Domain\MaintenanceCheck;
 use App\Domain\NotFoundException;
+use App\Domain\OccupancyRate;
 use App\Domain\SlotAvailability;
 use App\Domain\ValidationException;
 use App\Repository\RoomRepository;
@@ -118,6 +119,76 @@ final class RoomService
             $this->clock->now()->format('Y-m-d H:i:s'),
             $comment === '' ? null : $comment
         );
+    }
+
+    /**
+     * B5 — Historique des contrôles techniques de la salle, réservé à la gestion.
+     *
+     * @return list<array<string, mixed>>
+     * @throws \App\Domain\AccessDeniedException|NotFoundException
+     */
+    public function controls(?CurrentUser $user, int $roomId): array
+    {
+        Authorization::denyUnlessCanManageRooms($user);
+        $this->requireRoom($roomId);
+
+        return $this->repository->controls($roomId);
+    }
+
+    /**
+     * B4 — Taux d'occupation des salles sur les $days derniers jours (aujourd'hui compris).
+     *
+     * @return array{
+     *     jours: int,
+     *     periodes: list<int>,
+     *     du: string,
+     *     au: string,
+     *     salles: list<array{id_salle: int, nom: string, offertes: int, reservees: int, taux: ?int}>,
+     *     total: array{offertes: int, reservees: int, taux: ?int}
+     * }
+     * @throws \App\Domain\AccessDeniedException
+     */
+    public function occupancy(?CurrentUser $user, mixed $days): array
+    {
+        Authorization::denyUnlessCanManageRooms($user);
+
+        $jours = OccupancyRate::days($days);
+        $today = $this->clock->now()->setTime(0, 0);
+        $to = $today->modify('+1 day');
+        $from = $to->modify('-' . $jours . ' days');
+
+        $rows = $this->repository->occupancy(
+            $from->format('Y-m-d H:i:s'),
+            $to->format('Y-m-d H:i:s')
+        );
+
+        $salles = [];
+        $totalOffered = 0;
+        $totalBooked = 0;
+
+        foreach ($rows as $row) {
+            $offered = (int) $row['offertes'];
+            $booked = (int) $row['reservees'];
+            $totalOffered += $offered;
+            $totalBooked += $booked;
+
+            $salles[] = $row + [
+                'taux' => OccupancyRate::percent($booked, $offered),
+            ];
+        }
+
+        return [
+            'jours' => $jours,
+            'periodes' => OccupancyRate::PERIODS,
+            'du' => $from->format('Y-m-d'),
+            'au' => $today->format('Y-m-d'),
+            'salles' => $salles,
+            'total' => [
+                'offertes' => $totalOffered,
+                'reservees' => $totalBooked,
+                'taux' => OccupancyRate::percent($totalBooked, $totalOffered),
+            ],
+        ];
     }
 
     /** @throws \App\Domain\AccessDeniedException|ValidationException */

@@ -45,6 +45,8 @@ return static function (App $app, array $controllers, Auth $auth, ViewRenderer $
     // Tout le personnel connecté (US-11)
     $app->group('/espace', function (RouteCollectorProxy $group) use ($c): void {
         $group->get('', [$c['staff'], 'home']);
+        // Écran régie : état des salles du jour (bonus B2)
+        $group->get('/regie', [$c['sessions'], 'controlRoom']);
 
         // Fiche session et changements d'état (US-27)
         $group->get('/sessions/{id:[0-9]+}', [$c['sessions'], 'show']);
@@ -65,6 +67,10 @@ return static function (App $app, array $controllers, Auth $auth, ViewRenderer $
 
         // Planning des sessions (US-22) et filtres (US-29)
         $group->get('/sessions', [$c['sessions'], 'index']);
+        // Planning en calendrier de la semaine (bonus B1)
+        $group->get('/sessions/calendrier', [$c['sessions'], 'calendar']);
+        // Taux d'occupation des salles (bonus B4)
+        $group->get('/occupation', [$c['roomAdmin'], 'occupancy']);
         $group->get('/sessions/nouvelle', [$c['sessions'], 'create']);
         $group->post('/sessions', [$c['sessions'], 'store']);
         $group->get('/sessions/{id:[0-9]+}/modifier', [$c['sessions'], 'edit']);

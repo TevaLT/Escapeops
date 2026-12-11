@@ -31,6 +31,17 @@ function date_fr(string $datetime): string
 }
 
 /** Message d'erreur sous un champ de formulaire (chaîne vide s'il n'y en a pas). */
+/** « 2026-11-23 » → « lundi 23 novembre 2026 » */
+function jour_fr(string $date): string
+{
+    $jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+    $mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet',
+        'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    $d = new DateTimeImmutable($date);
+
+    return sprintf('%s %d %s %s', $jours[(int) $d->format('w')], (int) $d->format('j'), $mois[(int) $d->format('n') - 1], $d->format('Y'));
+}
+
 function erreur_champ(array $erreurs, string $champ): string
 {
     return isset($erreurs[$champ]) ? '<p class="field-error">' . e($erreurs[$champ]) . '</p>' : '';

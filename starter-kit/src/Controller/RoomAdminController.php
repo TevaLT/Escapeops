@@ -48,6 +48,20 @@ final class RoomAdminController
         return $this->renderShow($response, (int) $args['id']);
     }
 
+    /** B4 — Taux d'occupation des salles sur la période choisie. */
+    public function occupancy(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
+    {
+        $days = $request->getQueryParams()['jours'] ?? null;
+
+        try {
+            $occupation = $this->rooms->occupancy($this->auth->user(), $days);
+        } catch (AccessDeniedException $exception) {
+            return $this->denied($response, $exception);
+        }
+
+        return $this->renderer->render($response, 'gestion/occupation', $occupation);
+    }
+
     public function create(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
         return $this->form($response, null, array_fill_keys(self::FIELDS, '') + ['temps_remise_etat' => '20']);
@@ -188,7 +202,9 @@ final class RoomAdminController
         }
 
         try {
-            $bilan = $this->rooms->bilan($this->auth->user(), $id);
+            $user = $this->auth->user();
+            $bilan = $this->rooms->bilan($user, $id);
+            $controls = $this->rooms->controls($user, $id);
         } catch (AccessDeniedException $exception) {
             return $this->denied($response, $exception);
         }
@@ -197,6 +213,7 @@ final class RoomAdminController
             'salle' => $room,
             'usage' => $this->rooms->usage($id),
             'bilan' => $bilan,
+            'controles' => $controls,
             'equipements' => $this->equipment->forRoom($id),
             'disponibles' => $this->equipment->assignableTo($id),
             'commentaire' => $comment,

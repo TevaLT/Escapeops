@@ -6,6 +6,7 @@ namespace App\Service;
 
 use App\Domain\Authorization;
 use App\Domain\CurrentUser;
+use App\Domain\ControlRoom;
 use App\Domain\Field;
 use App\Domain\NotFoundException;
 use App\Domain\OpeningChecklist;
@@ -15,6 +16,7 @@ use App\Domain\SessionSchedule;
 use App\Domain\SessionStatus;
 use App\Domain\SlotAvailability;
 use App\Domain\ValidationException;
+use App\Domain\WeekCalendar;
 use App\Repository\ChecklistRepository;
 use App\Repository\ReservationRepository;
 use App\Repository\RoomRepository;
@@ -76,6 +78,62 @@ final class SessionService
                 'etat' => $status ?? '',
             ],
         ];
+    }
+
+    /** Planning de la semaine, réservé aux responsables et administrateurs. */
+    public function week(?CurrentUser $user, mixed $input): array
+    {
+        Authorization::denyUnlessCanManagePlanning($user);
+
+        $today = $this->clock->now();
+        $monday = WeekCalendar::mondayOf($input, $today);
+        $days = [];
+        foreach (WeekCalendar::days($monday) as $day) {
+            $days[$day->format('Y-m-d')] = [];
+        }
+        foreach ($this->sessions->between($monday, $monday->modify('+7 days')) as $session) {
+            $days[substr((string) $session['date_debut'], 0, 10)][] = $session;
+        }
+
+        $formattedDays = [];
+        foreach ($days as $date => $sessions) {
+            $formattedDays[] = ['date' => $date, 'sessions' => $sessions];
+        }
+
+        return [
+            'lundi' => $monday->format('Y-m-d'),
+            'precedente' => $monday->modify('-7 days')->format('Y-m-d'),
+            'suivante' => $monday->modify('+7 days')->format('Y-m-d'),
+            'aujourdhui' => $today->format('Y-m-d'),
+            'jours' => $formattedDays,
+        ];
+    }
+
+    /** Planning du jour présenté par salle, pour l'écran de régie du personnel. */
+    public function controlRoom(?CurrentUser $user): array
+    {
+        Authorization::denyUnlessStaff($user);
+
+        $now = $this->clock->now();
+        $rooms = [];
+        foreach ($this->rooms->all() as $room) {
+            $sessions = $this->sessions->search([
+                'room' => (int) $room['id_salle'],
+                'day' => $now,
+                'activeOnly' => true,
+            ]);
+            foreach ($sessions as &$session) {
+                $session['regie'] = ControlRoom::state($session, $now);
+            }
+            unset($session);
+            $rooms[] = [
+                'id_salle' => (int) $room['id_salle'],
+                'nom' => $room['nom'],
+                'sessions' => $sessions,
+            ];
+        }
+
+        return ['maintenant' => $now->format('Y-m-d H:i:s'), 'salles' => $rooms];
     }
 
     /** Prochaines sessions non terminées (tableau de bord). */

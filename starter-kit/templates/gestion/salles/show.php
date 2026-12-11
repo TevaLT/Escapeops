@@ -2,6 +2,7 @@
 /** @var array<string, mixed> $salle */
 /** @var array{sessions: int, incidents: int} $usage */
 /** @var array{nb_terminees: int, nb_annulees: int, nb_interrompues: int, dernier_controle: ?string, terminees_depuis_controle: int, controle_a_prevoir: bool, avant_controle: int} $bilan */
+/** @var list<array<string, mixed>> $controles */
 /** @var list<array<string, mixed>> $equipements */
 /** @var list<array<string, mixed>> $disponibles */
 /** @var string $commentaire */
@@ -60,6 +61,24 @@ require __DIR__ . '/../../partials/header.php';
     <?= erreur_champ($erreurs, 'commentaire') ?>
     <button class="button" type="submit">Enregistrer un contrôle</button>
 </form>
+
+<h2>Historique de maintenance</h2>
+<?php if ($controles === []): ?>
+    <p class="empty">Aucun contrôle enregistré.</p>
+<?php else: ?>
+    <table>
+        <thead><tr><th>Date</th><th>Responsable</th><th>Commentaire</th></tr></thead>
+        <tbody>
+        <?php foreach ($controles as $controle): ?>
+            <tr>
+                <td><?= e(date_fr((string) $controle['date_controle'])) ?></td>
+                <td><?= e($controle['prenom'] . ' ' . $controle['nom']) ?></td>
+                <td><?= e(($controle['commentaire'] ?? '') !== '' ? $controle['commentaire'] : '—') ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+<?php endif; ?>
 
 <h2>Équipements</h2>
 <?php if ($equipements === []): ?>

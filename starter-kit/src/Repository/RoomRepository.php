@@ -159,4 +159,63 @@ final class RoomRepository
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /**
+     * B4 — Taux d'occupation par salle sur la fenêtre [$from, $to[.
+     * Les sessions annulées sont exclues ; une session est occupée si elle a au moins une réservation CONFIRMEE.
+     *
+     * @return list<array{id_salle: int, nom: string, offertes: int, reservees: int}>
+     */
+    public function occupancy(string $from, string $to): array
+    {
+        $statement = $this->database->pdo->prepare(
+            "SELECT sa.id_salle,
+                    sa.nom,
+                    SUM(CASE WHEN s.id_session IS NOT NULL THEN 1 ELSE 0 END) AS offertes,
+                    SUM(CASE WHEN c.id_session IS NOT NULL THEN 1 ELSE 0 END) AS reservees
+               FROM salle sa
+               LEFT JOIN session s
+                 ON s.id_salle = sa.id_salle
+                AND s.date_debut >= :debut
+                AND s.date_debut < :fin
+                AND s.statut <> 'ANNULEE'
+               LEFT JOIN (
+                   SELECT DISTINCT id_session
+                     FROM reservation
+                    WHERE statut = 'CONFIRMEE'
+               ) c ON c.id_session = s.id_session
+              GROUP BY sa.id_salle, sa.nom
+              ORDER BY sa.nom"
+        );
+        $statement->execute([
+            'debut' => $from,
+            'fin' => $to,
+        ]);
+
+        return array_map(static fn (array $row): array => [
+            'id_salle' => (int) $row['id_salle'],
+            'nom' => (string) $row['nom'],
+            'offertes' => (int) $row['offertes'],
+            'reservees' => (int) $row['reservees'],
+        ], $statement->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    /**
+     * B5 — Historique des contrôles techniques d'une salle, du plus récent au plus ancien.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function controls(int $roomId): array
+    {
+        $statement = $this->database->pdo->prepare(
+            'SELECT c.id_controle, c.date_controle, c.commentaire, u.prenom, u.nom
+               FROM controle_salle c
+               JOIN utilisateur u ON u.id_utilisateur = c.id_responsable
+              WHERE c.id_salle = :salle
+              ORDER BY c.date_controle DESC, c.id_controle DESC'
+        );
+        $statement->execute(['salle' => $roomId]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

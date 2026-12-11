@@ -50,6 +50,14 @@ Méthode : requêtes HTTP réelles sur l'application (formulaires avec jeton CSR
 | T34 | E9 seuil atteint (US-96) | T33 fait | 10e partie terminée | Badge sur la fiche et au tableau de bord | « Contrôle à prévoir · 10 parties terminées depuis le dernier contrôle (seuil : 10) », badge sur la carte de la salle | ✅ |
 | T35 | E9 droits (US-97) | T34 fait | David enregistre un contrôle | Refus | 403 | ✅ |
 | T36 | E9 contrôle (US-97) | T34 fait | Le responsable enregistre un contrôle avec commentaire | Compteur à zéro | 303 ; ligne `controle_salle` (responsable, date, commentaire) ; « Encore 10 partie(s) » ; plus aucun badge au tableau de bord | ✅ |
+| T37 | Calendrier (US-110) | Jeu d'essai remis à zéro | Le responsable ouvre `/gestion/sessions/calendrier` | Semaine courante, sessions dans leur jour | 200, « Semaine du lundi 7 décembre », sessions du vendredi 11 et du samedi 12, session annulée barrée | ✅ |
+| T38 | Calendrier, date invalide | T37 fait | `?semaine=2026-02-30` puis `?semaine=2026-12-23` | Semaine courante, puis semaine du 21 | 200, « lundi 7 décembre » puis « lundi 21 décembre » | ✅ |
+| T39 | Droits (calendrier) | Connecté en game master | Camille ouvre le calendrier | Refus | 403 | ✅ |
+| T40 | Régie (US-111) | Connecté en game master | Camille ouvre `/espace/regie` à 10 h 58 | Une carte par salle, prochaine session et suivante | 200, 3 salles, « commence dans 7 h 32 » (18 h 30), actualisation 30 s | ✅ |
+| T41 | Droits (régie) | Non connecté | Ouverture de `/espace/regie` | Renvoi vers la connexion | 302 | ✅ |
+| T42 | Occupation (US-113) | Jeu d'essai | Le responsable ouvre `/gestion/occupation?jours=90` | Taux par salle et total | 200, Cabinet des Ombres 3 proposées / 2 occupées / 67 %, total 5 / 2 / 40 % | ✅ |
+| T43 | Occupation, saisie et droits | T42 fait | `?jours=abc` ; puis Camille (game master) | Période par défaut ; refus | 200 sur 30 jours ; 403 | ✅ |
+| T44 | Historique de maintenance (US-114) | Jeu d'essai | Le responsable ouvre la fiche salle 1 | Contrôles listés | 200, « vendredi 4 décembre », Bastien Moreau, « Contrôle complet des mécanismes, RAS. » | ✅ |
 
 ## Tests des règles contractuelles
 
